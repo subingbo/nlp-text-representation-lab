@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>词向量 · CBOW / Skip-Gram / 负采样 / 层次 Softmax / BERT 交互演示</title>
+<style>
+  :root{
+    --ink:#1a1d24; --sub:#5d6470; --line:#e3e6ec; --bg:#f5f6f8; --card:#ffffff;
+    --indigo:#4f46e5; --indigo-l:#eef0ff; --amber:#d97706; --amber-l:#fef3c7;
+    --teal:#0d9488; --teal-l:#e6f6f4; --rose:#e11d48; --rose-l:#ffe9ee; --slate:#8892a4;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.7;
+  }
+  header{
+    position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92);
+    backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+  }
+  .hd{max-width:1180px; margin:0 auto; padding:16px 28px 0; display:flex; align-items:baseline; gap:14px; flex-wrap:wrap}
+  .hd h1{font-size:19px; margin:0; letter-spacing:.3px; font-weight:700}
+  .hd .sub{font-size:12.5px; color:var(--sub)}
+  nav{max-width:1180px; margin:0 auto; padding:0 28px; display:flex; gap:6px; overflow-x:auto}
+  nav button{
+    border:0; background:transparent; padding:12px 14px 11px; font-size:13.5px; cursor:pointer;
+    color:var(--sub); border-bottom:2px solid transparent; font-family:inherit; white-space:nowrap;
+  }
+  nav button:hover{color:var(--ink)}
+  nav button.on{color:var(--indigo); border-bottom-color:var(--indigo); font-weight:600}
+  main{max-width:1180px; margin:0 auto; padding:36px 28px 70px}
+  section{display:none} section.on{display:block}
+  .sentswitch{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px}
+  .sentswitch button{border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 13px;
+    font-size:12.5px; cursor:pointer; color:var(--sub); font-family:inherit; transition:.15s}
+  .sentswitch button:hover{border-color:var(--indigo); color:var(--indigo)}
+  .sentswitch button.on{background:var(--indigo); border-color:var(--indigo); color:#fff; font-weight:600}
+  .scan{margin-top:18px; border-top:1px dashed var(--line); padding-top:16px}
+  .scanrow{display:grid; grid-template-columns:24px 78px 1fr; gap:10px; align-items:center;
+    font-size:12px; margin-bottom:5px; color:var(--sub)}
+  .scanrow .tk{color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .scantrack{display:block; position:relative; height:12px; background:#f1f2f6; border-radius:4px}
+  .scantrack i{display:block; position:absolute; top:0; bottom:0; border-radius:4px; background:#c7cbf5}
+  .scanrow.on .scantrack i{background:var(--indigo)}
+  .scanrow.on .tk{font-weight:700; color:#b45309}
+  .scanhint{font-size:12px; color:var(--slate); margin:10px 0 0}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px 24px; margin-bottom:18px}
+  .lead{font-size:13.5px; color:var(--sub); margin:0 0 16px}
+  .lead b{color:var(--ink)}
+  h2{font-size:17px; margin:0 0 6px; font-weight:700}
+  h3{font-size:13.5px; margin:0 0 10px; font-weight:600; color:var(--sub); letter-spacing:.4px}
+  .concl{
+    background:var(--indigo-l); border-left:3px solid var(--indigo); border-radius:0 10px 10px 0;
+    padding:11px 16px; font-size:13.5px; margin:0 0 18px; color:#2a2f4a;
+  }
+  .concl b{color:var(--indigo)}
+
+  /* ---- 句子筹码 ---- */
+  .sent{display:flex; flex-wrap:wrap; gap:7px; padding:16px 14px; background:#fbfbfd; border:1px dashed var(--line); border-radius:12px}
+  .tok{
+    padding:6px 11px; border-radius:8px; font-size:15px; cursor:pointer; background:#fff;
+    border:1px solid var(--line); transition:all .16s; position:relative; user-select:none;
+  }
+  .tok:hover{border-color:var(--indigo); transform:translateY(-1px)}
+  .tok.ctr{background:var(--amber-l); border-color:var(--amber); color:#7c3f00; font-weight:700; box-shadow:0 0 0 3px #fef3c766}
+  .tok.ctx{background:var(--indigo-l); border-color:#b9bdf7; color:#2c2f7a}
+  .tok.far{opacity:.32}
+  .tok .d{font-size:10px; color:var(--slate); margin-left:3px}
+  .tok.ctr .d{color:var(--amber)}
+
+  .ctrl{display:flex; align-items:center; gap:14px; margin:16px 0 6px; flex-wrap:wrap}
+  .ctrl label{font-size:13px; color:var(--sub); min-width:96px}
+  input[type=range]{flex:1; min-width:190px; accent-color:var(--indigo)}
+  .val{font-variant-numeric:tabular-nums; font-weight:700; color:var(--indigo); font-size:15px; min-width:42px; text-align:right}
+  .pill{display:inline-block; padding:2px 9px; border-radius:999px; font-size:11.5px; background:#eef0f4; color:var(--sub); font-variant-numeric:tabular-nums}
+
+  /* ---- 网格 ---- */
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .panel{background:#fbfbfd; border:1px solid var(--line); border-radius:12px; padding:16px 18px}
+  .panel .tag{font-size:11.5px; font-weight:700; letter-spacing:.6px; padding:2px 8px; border-radius:6px; display:inline-block; margin-bottom:10px}
+  .tag.cbow{background:var(--teal-l); color:#0b6b61}
+  .tag.sg{background:var(--rose-l); color:#a11236}
+  .pair{
+    display:flex; align-items:center; gap:8px; font-size:13px; padding:7px 10px; margin-bottom:6px;
+    background:#fff; border:1px solid var(--line); border-radius:8px; flex-wrap:wrap;
+  }
+  .pair .arrow{color:var(--slate)}
+  .chipw{padding:1px 7px; border-radius:5px; background:var(--indigo-l); color:#2c2f7a; font-size:12px}
+  .chipw.tgt{background:var(--amber-l); color:#7c3f00}
+  .mono{font-family:"Cascadia Code","Consolas",monospace; font-variant-numeric:tabular-nums}
+
+  /* ---- 柱状对比 ---- */
+  .bars{margin:6px 0 0}
+  .barrow{display:grid; grid-template-columns:150px 1fr 92px; align-items:center; gap:12px; margin-bottom:10px; font-size:13px}
+  .bartrack{display:block; background:#eef0f4; border-radius:6px; height:26px; overflow:hidden}
+  .barfill{display:block; height:100%; border-radius:6px; width:0; transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .barfill.c1{background:linear-gradient(90deg,#818cf8,#4f46e5)}
+  .barfill.c2{background:linear-gradient(90deg,#5eead4,#0d9488)}
+  .barfill.c3{background:linear-gradient(90deg,#fbbf24,#d97706)}
+  .barrow .num{text-align:right; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ink)}
+
+  table{width:100%; border-collapse:collapse; font-size:12.5px}
+  th,td{padding:7px 9px; text-align:left; border-bottom:1px solid var(--line)}
+  th{color:var(--sub); font-weight:600; font-size:11.5px; letter-spacing:.4px}
+  td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
+
+  .stateline{display:flex; gap:22px; flex-wrap:wrap; font-size:13px; color:var(--sub); margin:14px 0 0}
+  .stateline b{color:var(--ink); font-variant-numeric:tabular-nums}
+
+  /* ---- BERT ---- */
+  .case{margin-bottom:18px}
+  .case .ttl{font-size:14px; font-weight:700; margin-bottom:10px}
+  .case .ttl .w{color:var(--rose)}
+  .sentline{font-size:14.5px; padding:10px 14px; background:#fbfbfd; border-radius:10px; border:1px solid var(--line); margin-bottom:8px}
+  .sentline .hi{background:#ffe4e6; color:#9f1239; padding:1px 4px; border-radius:4px; font-weight:700}
+  .sentline .sns{font-size:11px; color:var(--slate); margin-left:8px}
+  .verdict{font-size:12.8px; color:var(--sub); margin-top:6px}
+  .verdict b{color:var(--rose)}
+
+  footer{max-width:1180px; margin:0 auto; padding:0 28px 60px; font-size:12px; color:var(--slate); line-height:1.9}
+  @media (max-width:820px){ .grid2{grid-template-columns:1fr} .barrow{grid-template-columns:106px 1fr 74px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <h1>词向量与 BERT · 交互演示</h1>
+    <span class="sub">CBOW / Skip-Gram ｜ 负采样 / 层次 Softmax ｜ 静态 vs 动态词向量</span>
+  </div>
+  <nav id="nav">
+    <button class="on" data-m="win">① 滑动窗口</button>
+    <button data-m="cbowsg">② CBOW vs Skip-Gram</button>
+    <button data-m="neg">③ 负采样 vs 层次 Softmax</button>
+    <button data-m="bert">④ 静态向量 vs BERT</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ================= ① 滑动窗口 ================= -->
+<section id="m-win" class="on">
+  <div class="card">
+    <h2>① 滑动窗口：上下文是怎么被"框"出来的</h2>
+    <p class="lead">点句子里的任意一个词当<b>中心词</b>，拖动滑块改<b>窗口大小 w</b>。蓝色是被框进来的上下文，灰色是被丢在窗口外的词，词后的数字是它到中心词的距离（±d）。</p>
+
+    <div class="sentswitch" id="win-sents"></div>
+    <div class="concl" id="win-concl"></div>
+
+    <div class="sent" id="win-sent"></div>
+
+    <div class="ctrl">
+      <label>窗口大小 w</label>
+      <input type="range" id="win-w" min="1" max="6" step="1" value="2">
+      <span class="val" id="win-wv">2</span>
+      <span class="pill">左右各 w 个词</span>
+    </div>
+
+    <div class="stateline" id="win-stat"></div>
+    <div class="scan" id="win-scan"></div>
+  </div>
+</section>
+
+<!-- ================= ② CBOW vs Skip-Gram ================= -->
+<section id="m-cbowsg">
+  <div class="card">
+    <h2>② 同一个窗口，两种训练样本</h2>
+    <p class="lead">窗口完全一样，区别只在"谁预测谁"：<b>CBOW 用一串上下文预测中心词</b>（多对一），<b>Skip-Gram 用中心词预测每一个上下文词</b>（一对多）。</p>
+
+    <div class="sentswitch" id="sg-sents"></div>
+    <div class="concl" id="sg-concl"></div>
+
+    <div class="sent" id="sg-sent"></div>
+
+    <div class="ctrl">
+      <label>窗口大小 w</label>
+      <input type="range" id="sg-w" min="1" max="6" step="1" value="2">
+      <span class="val" id="sg-wv">2</span>
+      <span class="pill">两栏同步</span>
+    </div>
+
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel">
+        <span class="tag cbow">CBOW（sg=0）</span>
+        <h3>上下文平均 → 预测中心词</h3>
+        <div id="cbow-pairs"></div>
+      </div>
+      <div class="panel">
+        <span class="tag sg">Skip-Gram（sg=1）</span>
+        <h3>中心词 → 逐个预测上下文词</h3>
+        <div id="sg-pairs"></div>
+      </div>
+    </div>
+
+    <div class="bars" style="margin-top:18px" id="sg-bars"></div>
+    <div class="stateline" id="sg-stat"></div>
+  </div>
+</section>
+
+<!-- ================= ③ 负采样 vs 层次 Softmax ================= -->
+<section id="m-neg">
+  <div class="card">
+    <h2>③ 负采样 / 层次 Softmax 到底省了多少计算</h2>
+    <p class="lead">朴素 softmax 要为整个词表 V 个词各算一次指数并归一化；两种优化把这个 O(V) 降下来，但降法完全不同。</p>
+
+    <div class="concl" id="neg-concl"></div>
+
+    <div class="ctrl">
+      <label>词表大小 V</label>
+      <input type="range" id="neg-v" min="1000" max="50000" step="1" value="4183">
+      <span class="val" id="neg-vv">4183</span>
+    </div>
+    <div class="ctrl" style="margin-top:0">
+      <label>负样本个数 K</label>
+      <input type="range" id="neg-k" min="1" max="15" step="1" value="5">
+      <span class="val" id="neg-kv">5</span>
+      <span class="pill" id="neg-note"></span>
+    </div>
+
+    <div class="bars" id="neg-bars" style="margin-top:18px"></div>
+    <div class="stateline" id="neg-stat"></div>
+  </div>
+
+  <div class="card">
+    <h2>层次 Softmax 的 Huffman 树（用真实词频搭）</h2>
+    <p class="lead">高频词靠近树根、编码短，低频词沉到深处、编码长。每次预测只需走一条"根 → 叶子"的路径，做 <b>路径长度</b> 次二分类，而不是 V 次。</p>
+    <div id="huff-tree" style="overflow-x:auto"></div>
+    <div style="margin-top:14px" id="huff-info"></div>
+  </div>
+
+  <div class="card">
+    <h2>负采样为什么要用 0.75 次方</h2>
+    <p class="lead">负样本按 <span class="mono">P(w) ∝ f(w)^0.75</span> 抽：词频越高越容易被抽成负样本，但不像原始词频那样把"的/了"这类词抽爆。下表是语料里的真实词频与两种抽样概率对比。</p>
+    <table id="ns-table"></table>
+  </div>
+</section>
+
+<!-- ================= ④ 静态 vs BERT ================= -->
+<section id="m-bert">
+  <div class="card">
+    <h2>④ 静态词向量 vs BERT 动态词向量</h2>
+    <p class="lead">同一个词，静态模型（CBOW/Skip-Gram）只有<b>一个</b>向量，任何句子里查出来都一样；BERT 的向量由整句话算出来，词义变了向量就变。下面的余弦相似度是<b>用 bert-base-chinese 在本机真实算出来的</b>。</p>
+
+    <div class="concl" id="bert-concl"></div>
+    <div id="bert-cases"></div>
+
+    <p class="lead" style="margin:6px 0 0">
+      注意每组都给了<b>同义对照句</b>：两个句子表达同一义项时，BERT 的相似度依然很高（0.9 以上）；一旦义项换了，就明显掉下来。这说明下降来自<b>语义变化</b>，不是 BERT 天生"每句都不一样"。
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  数据来源：《西游记》公版文本（Project Gutenberg）经繁转简、清洗、jieba 分词后得到 2.03 MB 语料（唯一词 48,446，词频≥10 的 4,183 个，即上图 V 的默认值；分词后共 267,350 个词元）。<br>
+  BERT 部分：bert-base-chinese，取最后 4 层隐藏状态在目标词 token 上的均值作为该词的上下文向量。<br>
+  静态向量对照：CBOW / Skip-Gram 中一个词只对应词表里的一行参数，无论出现在什么句子里都取到同一向量，余弦相似度恒为 1.0000。
+</footer>
+
+<script>
+/* ============================================================
+   数据区（真实语料 / 真实词频 / BERT 实测结果）
+   ============================================================ */
+
+// 来自 data/xiyouji_seg.txt，jieba 分词后的真实句子
+const SENTS = [
+  {tokens:["太子","六般","兵","变","做","千千万万","孙悟空","金箍棒","变","作","万万千千"]},
+  {tokens:["这九曜星","一齐","踊跃","美猴王","惧","分毫","抡","起","金箍棒","左遮右","挡"]},
+  {tokens:["童子","我家","师父","正才","下榻","登坛","讲道","说出","原由","教","出来","开门"]}
+];
+
+// 真实词频（出现次数，来自 data/xiyouji_seg.txt 的统计）
+const FREQ = {"行者":4046,"八戒":1661,"师父":1598,"三藏":1307,"大圣":882,"唐僧":788,"菩萨":727,
+              "沙僧":718,"和尚":642,"妖精":631,"长老":508,"国王":452,"徒弟":437,"呆子":430,"宝贝":263,"性命":204};
+
+// BERT 实测（compute_bert.py 输出）
+const BERT = {
+  "model": "bert-base-chinese",
+  "layers": "最后4层隐藏状态取均值",
+  "cases": [
+    {
+      "word": "苹果",
+      "senseA": "水果",
+      "senseB": "手机品牌",
+      "sentA": "我今天在超市买了一个很甜的苹果。",
+      "sentB": "我刚买了一部新款苹果手机。",
+      "sentA2": "这个苹果是红富士，吃起来特别脆。",
+      "cos_amb": 0.7668,
+      "cos_same": 0.9256,
+      "gap": 0.1589
+    },
+    {
+      "word": "阳光",
+      "senseA": "性格开朗",
+      "senseB": "太阳光",
+      "sentA": "他是个很阳光的男孩，谁见了都喜欢。",
+      "sentB": "今天的阳光非常刺眼，我睁不开眼。",
+      "sentA2": "正午的阳光晒得地面发烫。",
+      "cos_amb": 0.6495,
+      "cos_same": 0.9247,
+      "gap": 0.2752
+    },
+    {
+      "word": "花",
+      "senseA": "花朵",
+      "senseB": "花钱",
+      "sentA": "公园里的花开了，特别香。",
+      "sentB": "他昨天花了两千块买球鞋。",
+      "sentA2": "阳台上那盆花开得正好。",
+      "cos_amb": 0.4794,
+      "cos_same": 0.9301,
+      "gap": 0.4508
+    }
+  ]
+};
+
+/* ============================================================
+   状态
+   ============================================================ */
+const state = {m:"win", sent:0, center:5, w:2, sgSent:0, sgCenter:5, sgW:2, V:4183, K:5, huffWord:"行者"};
+
+/* ============================================================
+   ① 滑动窗口
+   ============================================================ */
+function sentenceTabs(targetId, cur, onPick){
+  const box = document.getElementById(targetId);
+  box.innerHTML = SENTS.map((x,i)=>
+    `<button class="${i===cur?"on":""}" data-i="${i}">例句 ${i+1}：${x.tokens.slice(0,4).join("")}…</button>`
+  ).join("");
+  box.querySelectorAll("button").forEach(b=>b.addEventListener("click", ()=>onPick(+b.dataset.i)));
+}
+
+function renderWin(){
+  const s = SENTS[state.sent].tokens, N = s.length;
+  state.center = Math.min(state.center, N-1);
+  const c = state.center, w = state.w;
+
+  sentenceTabs("win-sents", state.sent, i=>{ state.sent = i; state.center = Math.min(2, SENTS[i].tokens.length-1); renderWin(); });
+
+  const box = document.getElementById("win-sent");
+  box.innerHTML = s.map((t,i)=>{
+    const d = i - c;
+    let cls = "tok";
+    if (d === 0) cls += " ctr";
+    else if (Math.abs(d) <= w) cls += " ctx";
+    else cls += " far";
+    const dist = d === 0 ? "中心" : (d>0?"+"+d:""+d);
+    return `<span class="${cls}" data-i="${i}"><span>${t}</span><span class="d">${dist}</span></span>`;
+  }).join("");
+
+  const lo = Math.max(0, c-w), hi = Math.min(N-1, c+w);
+  const ctx = [];
+  for (let i=lo;i<=hi;i++) if (i!==c) ctx.push(s[i]);
+
+  document.getElementById("win-w").value = w;
+  document.getElementById("win-wv").textContent = w;
+  document.getElementById("win-stat").innerHTML =
+    `<span>句子长度 <b>${N}</b> 词</span>
+     <span>窗口 w=<b>${w}</b> → 位置区间 <b>[${lo}, ${hi}]</b></span>
+     <span>上下文词 <b>${ctx.length}</b> 个：<b>${ctx.join(" / ")}</b></span>`;
+
+  // 窗口扫描条：每个位置都有自己的窗口区间，一眼看出"滑动"
+  const rows = s.map((t,i)=>{
+    const l = Math.max(0, i-w), r = Math.min(N-1, i+w);
+    const left = l / N * 100, width = (r - l + 1) / N * 100;
+    return `<div class="scanrow ${i===c?"on":""}">
+      <span class="num" style="color:#8892a4">${i}</span>
+      <span class="tk">${t}</span>
+      <span class="scantrack"><i style="left:${left}%; width:${width}%"></i></span>
+    </div>`;
+  }).join("");
+  document.getElementById("win-scan").innerHTML = rows +
+    `<p class="scanhint">每一行 = 以该位置的词为中心时的窗口覆盖范围。高亮那一行就是当前选中的中心词；把 w 拖大，所有条一起变长——这就是"滑动窗口"在整句上的样子。</p>`;
+
+  document.getElementById("win-concl").innerHTML =
+    `窗口大小 <b>w=${w}</b> 时，中心词「<b>${s[c]}</b>」左右各看 ${w} 个词，一共框进 <b>${ctx.length}</b> 个上下文词。
+     窗口调大 → 上下文变宽，模型看到更远的搭配；调小 → 只看紧邻的词，语义更"局部"。`;
+}
+
+document.getElementById("win-sent").addEventListener("click", e=>{
+  const el = e.target.closest(".tok"); if(!el) return;
+  state.center = +el.dataset.i; renderWin();
+});
+document.getElementById("win-w").addEventListener("input", e=>{
+  state.w = +e.target.value; renderWin();
+});
+
+/* ============================================================
+   ② CBOW vs Skip-Gram
+   ============================================================ */
+function contextIdx(N,c,w){
+  const idx=[];
+  for(let i=Math.max(0,c-w); i<=Math.min(N-1,c+w); i++) if(i!==c) idx.push(i);
+  return idx;
+}
+
+function renderSG(){
+  const s = SENTS[state.sgSent].tokens, N = s.length;
+  state.sgCenter = Math.min(state.sgCenter, N-1);
+  const c = state.sgCenter, w = state.sgW;
+  const ctx = contextIdx(N,c,w);
+
+  sentenceTabs("sg-sents", state.sgSent, i=>{ state.sgSent = i; state.sgCenter = Math.min(2, SENTS[i].tokens.length-1); renderSG(); });
+
+  // 句子筹码
+  document.getElementById("sg-sent").innerHTML = s.map((t,i)=>{
+    const d = i-c;
+    let cls = "tok";
+    if (d===0) cls += " ctr"; else if (Math.abs(d)<=w) cls += " ctx"; else cls += " far";
+    const dist = d===0?"中心":(d>0?"+"+d:""+d);
+    return `<span class="${cls}" data-i="${i}"><span>${t}</span><span class="d">${dist}</span></span>`;
+  }).join("");
+
+  // CBOW：整组上下文 → 求平均 → 中心词（1 条样本）
+  document.getElementById("cbow-pairs").innerHTML =
+    `<div class="pair" style="gap:6px">
+       <span style="font-size:11px;color:#8892a4">上下文</span>
+       ${ctx.map(i=>`<span class="chipw">${s[i]}</span>`).join("") || `<span style="font-size:12px;color:#8892a4">（无）</span>`}
+     </div>
+     <div class="pair" style="justify-content:center;gap:10px">
+       <span style="font-size:12px;color:#0b6b61">这 ${ctx.length} 个向量求平均 → 预测</span>
+       <span class="chipw tgt">${s[c]}</span>
+     </div>
+     <div class="stateline" style="margin-top:10px"><span>这条样本贡献 <b>1</b> 条训练样本，一次更新 ${ctx.length} 个上下文词的向量</span></div>`;
+
+  // Skip-Gram：2w 条样本
+  const sgRows = ctx.map(i=>{
+    const side = i<c ? `左${c-i}` : `右${i-c}`;
+    return `<div class="pair">
+      <span class="chipw tgt">${s[c]}</span>
+      <span class="arrow">→ 预测 →</span>
+      <span class="chipw">${s[i]}</span>
+      <span style="font-size:11px;color:#8892a4;margin-left:auto">${side}</span>
+    </div>`;
+  }).join("");
+  document.getElementById("sg-pairs").innerHTML = sgRows +
+    `<div class="stateline" style="margin-top:10px"><span>这条样本贡献 <b>${ctx.length}</b> 条训练样本</span></div>`;
+
+  // 全句统计
+  let cbowTotal = N, sgTotal = 0;
+  for(let i=0;i<N;i++) sgTotal += contextIdx(N,i,w).length;
+
+  const maxV = Math.max(cbowTotal, sgTotal, 1);
+  document.getElementById("sg-bars").innerHTML = `
+    <div class="barrow">
+      <span>CBOW 样本数</span>
+      <span class="bartrack"><span class="barfill c2" style="width:${cbowTotal/maxV*100}%"></span></span>
+      <span class="num">${cbowTotal}</span>
+    </div>
+    <div class="barrow">
+      <span>Skip-Gram 样本数</span>
+      <span class="bartrack"><span class="barfill c1" style="width:${sgTotal/maxV*100}%"></span></span>
+      <span class="num">${sgTotal}</span>
+    </div>`;
+
+  document.getElementById("sg-stat").innerHTML =
+    `<span>全句 ${N} 词，w=<b>${w}</b></span>
+     <span>CBOW：<b>${cbowTotal}</b> 条样本</span>
+     <span>Skip-Gram：<b>${sgTotal}</b> 条样本（约 <b>${(sgTotal/cbowTotal).toFixed(1)}</b> 倍）</span>`;
+
+  document.getElementById("sg-concl").innerHTML =
+    `同一句话、同一个窗口，<b>Skip-Gram 产生的训练样本数约是 CBOW 的 ${(sgTotal/cbowTotal).toFixed(1)} 倍</b>
+     （每个中心词都要对左右各 ${w} 个词各算一次）。样本多、低频词也能被充分训练，代价是更慢——这就是"Skip-Gram 对低频词更敏感"的来源。`;
+}
+
+document.getElementById("sg-sent").addEventListener("click", e=>{
+  const el = e.target.closest(".tok"); if(!el) return;
+  state.sgCenter = +el.dataset.i; renderSG();
+});
+document.getElementById("sg-w").addEventListener("input", e=>{
+  state.sgW = +e.target.value; document.getElementById("sg-wv").textContent = state.sgW; renderSG();
+});
+
+/* ============================================================
+   ③ 负采样 vs 层次 Softmax
+   ============================================================ */
+function renderNeg(){
+  const V = state.V, K = state.K;
+  const naive = V;
+  const hs = Math.ceil(Math.log2(V));
+  const ns = K + 1;
+
+  document.getElementById("neg-vv").textContent = V;
+  document.getElementById("neg-kv").textContent = K;
+  document.getElementById("neg-note").textContent = "语料实际词表 4,183（≥10 次）；不设过滤是 48,446";
+
+  const maxV = naive;
+  document.getElementById("neg-bars").innerHTML = `
+    <div class="barrow">
+      <span>朴素 Softmax</span>
+      <span class="bartrack"><span class="barfill" style="width:100%;background:linear-gradient(90deg,#fda4af,#e11d48)"></span></span>
+      <span class="num">${fmt(naive)}</span>
+    </div>
+    <div class="barrow">
+      <span>层次 Softmax</span>
+      <span class="bartrack"><span class="barfill c1" style="width:${hs/maxV*100}%"></span></span>
+      <span class="num">${hs}</span>
+    </div>
+    <div class="barrow">
+      <span>负采样 K=${K}</span>
+      <span class="bartrack"><span class="barfill c2" style="width:${ns/maxV*100}%"></span></span>
+      <span class="num">${ns}</span>
+    </div>`;
+
+  document.getElementById("neg-stat").innerHTML =
+    `<span>每处理 1 条样本的二分类次数：朴素 <b>${fmt(naive)}</b> ｜ 层次 <b>${hs}</b> ｜ 负采样 <b>${ns}</b></span>
+     <span>加速比：层次 <b>${(naive/hs).toFixed(0)}×</b>，负采样 <b>${(naive/ns).toFixed(0)}×</b></span>`;
+
+  document.getElementById("neg-concl").innerHTML =
+    `V=${fmt(V)} 时，朴素 softmax 每条样本要算 <b>${fmt(V)}</b> 次指数；层次 Softmax 只走一条长度约 <b>${hs}</b> 的树路径；
+     负采样只做 <b>${K+1}</b> 次二分类（1 正 + ${K} 负）。<b>加速比分别是 ${(naive/hs).toFixed(0)} 倍和 ${(naive/ns).toFixed(0)} 倍</b>——这就是大词表能训得动的原因。`;
+
+  renderHuff();
+  renderNsTable();
+}
+
+function fmt(n){ return n.toLocaleString("en-US"); }
+
+/* ---- Huffman 树：用真实词频构建 ---- */
+let HUFF = null;
+function buildHuff(){
+  const words = Object.keys(FREQ);
+  let nodes = words.map(w=>({w, f:FREQ[w], l:null, r:null, code:""}));
+  nodes.sort((a,b)=>a.f-b.f);
+  while(nodes.length>1){
+    const a = nodes.shift(), b = nodes.shift();
+    const p = {w:null, f:a.f+b.f, l:a, r:b, code:""};
+    nodes.push(p);
+    nodes.sort((a,b)=>a.f-b.f);
+  }
+  const root = nodes[0];
+  const path = {};     // word -> {code, depth}
+  (function walk(n, code){
+    if(!n.l && !n.r){ path[n.w] = {code: code || "0", depth: Math.max(1, code.length)}; return; }
+    if(n.l) walk(n.l, code+"0");
+    if(n.r) walk(n.r, code+"1");
+  })(root, "");
+  const avg = words.reduce((s,w)=> s + (FREQ[w]/words.reduce((t,x)=>t+FREQ[x],0)) * path[w].depth, 0);
+  return {root, path, avg};
+}
+
+function renderHuff(){
+  if(!HUFF) HUFF = buildHuff();
+  const p = HUFF.path, sel = state.huffWord;
+
+  // 叶子按树的顺序排，画成横向缩进的"路径条"
+  const rows = Object.keys(FREQ)
+    .sort((a,b)=> p[a].depth - p[b].depth || FREQ[b]-FREQ[a])
+    .map(w=>{
+      const {code, depth} = p[w];
+      const on = w===sel;
+      const bits = code.split("").map(b=>`<span style="display:inline-block;width:17px;height:17px;line-height:17px;text-align:center;border-radius:4px;font-size:10.5px;margin-right:2px;background:${on?(b==="1"?"#4f46e5":"#a5b4fc"):"#eef0f4"};color:${on?(b==="1"?"#fff":"#2c2f7a"):"#8892a4"}">${b}</span>`).join("");
+      return `<tr style="cursor:pointer;${on?"background:#eef0ff":""}" data-w="${w}">
+        <td style="font-weight:${on?700:500}">${w}</td>
+        <td class="num">${FREQ[w]}</td>
+        <td class="num">${depth}</td>
+        <td>${bits}</td>
+      </tr>`;
+    }).join("");
+
+  document.getElementById("huff-tree").innerHTML =
+    `<table><thead><tr><th>词</th><th class="num">词频</th><th class="num">编码长度</th><th>Huffman 编码（0=左 1=右）</th></tr></thead><tbody>${rows}</tbody></table>`;
+
+  document.getElementById("huff-info").innerHTML =
+    `<div class="stateline">
+       <span>选中「<b>${sel}</b>」→ 编码 <b class="mono">${p[sel].code}</b>，走 <b>${p[sel].depth}</b> 步二分类</span>
+       <span>这 ${Object.keys(FREQ).length} 个词的平均码长 <b>${HUFF.avg.toFixed(2)}</b>，理论下界 log₂V ≈ <b>${Math.log2(state.V).toFixed(2)}</b></span>
+     </div>
+     <p class="lead" style="margin:10px 0 0">点表格里的词可以切换高亮。注意「行者」「八戒」这类高频词编码明显更短——树是按词频从下往上合并出来的，越常出现的词越早被合并、离根越近。<br>
+     这张表只拿 ${Object.keys(FREQ).length} 个高频词搭树做演示，所以平均码长只有 ${HUFF.avg.toFixed(2)}；真实词表 4,183 个词时，平均码长会落在 log₂V ≈ ${Math.log2(state.V).toFixed(1)} 附近。</p>`;
+
+  document.querySelectorAll("#huff-tree tr[data-w]").forEach(tr=>{
+    tr.addEventListener("click", ()=>{ state.huffWord = tr.dataset.w; renderHuff(); });
+  });
+}
+
+/* ---- 负采样分布表 ---- */
+const NS_EXTRA = {"紧箍咒":4, "唐僧肉":5, "芭蕉扇":33};   // 低频词，用来看 0.75 次方怎么"拉平"
+function renderNsTable(){
+  const D = Object.assign({}, FREQ, NS_EXTRA);
+  const keys = Object.keys(D);
+  const total = keys.reduce((s,w)=>s+D[w],0);
+  const pow = keys.reduce((s,w)=>s+Math.pow(D[w],0.75),0);
+  const ordered = keys.slice().sort((a,b)=>D[b]-D[a]);
+  const show = ordered.slice(0,5).concat(ordered.slice(-2));
+
+  const rows = show.map(w=>{
+    const raw = D[w]/total, ns = Math.pow(D[w],0.75)/pow;
+    const rare = D[w] <= 40;
+    const up = ns > raw;
+    return `<tr>
+      <td ${rare?'style="color:#c2410c;font-weight:600"':''}>${w}${rare?' <span style="font-size:10px">(低频)</span>':''}</td>
+      <td class="num">${D[w]}</td>
+      <td class="num">${(raw*100).toFixed(2)}%</td>
+      <td class="num" style="color:${up?'#0d9488':'#b91c1c'};font-weight:600">${(ns*100).toFixed(2)}%</td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("ns-table").innerHTML =
+    `<thead><tr><th>词</th><th class="num">词频 f(w)</th><th class="num">原始词频占比</th><th class="num">0.75 次方抽样概率</th></tr></thead>
+     <tbody>${rows}</tbody>
+     <tfoot><tr><td colspan="4" style="font-size:11.5px;color:#8892a4;border:0;padding-top:10px">
+       占比在这 ${keys.length} 个词内部归一化。看方向就够了：高频词（行者）的占比被压低，低频词（紧箍咒）的占比被抬高——0.75 次方在"让低频词也有机会被抽到"和"别把高频词抽爆"之间取了个折中。
+     </td></tr></tfoot>`;
+}
+
+/* ============================================================
+   ④ 静态 vs BERT
+   ============================================================ */
+function renderBert(){
+  const boxes = BERT.cases.map(c=>{
+    const hi = s => s.replace(c.word, `<span class="hi">${c.word}</span>`);
+    const maxw = 100;
+    return `
+    <div class="case">
+      <div class="ttl">多义词「<span class="w">${c.word}</span>」：${c.senseA} vs ${c.senseB}</div>
+      <div class="sentline">${hi(c.sentA)}<span class="sns">→ ${c.senseA}</span></div>
+      <div class="sentline">${hi(c.sentB)}<span class="sns">→ ${c.senseB}</span></div>
+
+      <div class="bars" style="margin-top:12px">
+        <div class="barrow">
+          <span>静态向量（CBOW/SG）</span>
+          <span class="bartrack"><span class="barfill c3" style="width:${maxw}%"></span></span>
+          <span class="num">1.0000</span>
+        </div>
+        <div class="barrow">
+          <span>BERT：这两个句子</span>
+          <span class="bartrack"><span class="barfill" style="width:${(c.cos_amb*100).toFixed(1)}%;background:linear-gradient(90deg,#fda4af,#e11d48)"></span></span>
+          <span class="num">${c.cos_amb.toFixed(4)}</span>
+        </div>
+        <div class="barrow">
+          <span>BERT：同义对照句</span>
+          <span class="bartrack"><span class="barfill c2" style="width:${(c.cos_same*100).toFixed(1)}%"></span></span>
+          <span class="num">${c.cos_same.toFixed(4)}</span>
+        </div>
+      </div>
+
+      <div class="verdict">
+        同义对照句：「${c.sentA2}」<br>
+        静态向量下这两个句子里的「${c.word}」是<b>同一个向量</b>，相似度恒为 1.0000，模型"看不见"词义已经变了；
+        BERT 把它压到 <b>${c.cos_amb.toFixed(4)}</b>，比同义句的 ${c.cos_same.toFixed(4)} 低了 <b>${c.gap.toFixed(4)}</b>。
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("bert-cases").innerHTML = boxes;
+
+  const avgAmb = (BERT.cases.reduce((s,c)=>s+c.cos_amb,0)/BERT.cases.length).toFixed(4);
+  document.getElementById("bert-concl").innerHTML =
+    `三组多义词实验里，BERT 的跨义项相似度平均只有 <b>${avgAmb}</b>，而同义句对照普遍在 0.9 以上；
+     静态词向量永远是 <b>1.0000</b>。结论：<b>静态词向量无法区分一词多义，BERT 可以。</b>`;
+}
+
+/* ============================================================
+   导航与初始化
+   ============================================================ */
+function activate(m){
+  state.m = m;
+  document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on", x.dataset.m === m));
+  document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on", s.id === "m-"+m));
+  window.scrollTo(0, 0);          // 切页时回到顶部，避免被吸顶导航盖住标题
+}
+
+document.getElementById("nav").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  activate(b.dataset.m);
+  history.replaceState(null, "", "#m-" + b.dataset.m);
+});
+
+// 初始化（支持用 #m-neg 这类锚点直接打开某一页，方便截图）
+state.center = 5; state.sgCenter = 5;
+renderWin(); renderSG(); renderNeg(); renderBert();
+activate(location.hash.startsWith("#m-") ? location.hash.slice(3) : "win");
+</script>
+</body>
+</html>

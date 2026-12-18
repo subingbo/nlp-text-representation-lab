@@ -1,0 +1,13 @@
+# 词间 · 文本表示互动实验室 — 后端依赖
+# Python 3.10+（开发环境：Python 3.12）
+fastapi>=0.110
+uvicorn>=0.27
+pydantic>=2.6
+numpy>=1.26
+scikit-learn>=1.4
+torch>=2.2
+transformers>=4.40
+jieba>=0.42.1
+# 仅运行测试时需要
+pytest>=8.0
+httpx>=0.27

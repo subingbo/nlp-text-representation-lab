@@ -1,0 +1,1816 @@
+{
+  "model": "bert-base-chinese",
+  "layers": "最后4层隐藏状态取均值",
+  "cases": [
+    {
+      "word": "苹果",
+      "senseA": "水果",
+      "senseB": "手机品牌",
+      "sentA": "我今天在超市买了一个很甜的苹果。",
+      "sentB": "我刚买了一部新款苹果手机。",
+      "sentA2": "这个苹果是红富士，吃起来特别脆。",
+      "cos_amb": 0.7668,
+      "cos_same": 0.9256,
+      "gap": 0.1589,
+      "baseline_with": "sentA",
+      "live_amb": {
+        "sentence_a": "我今天在超市买了一个很甜的苹果。",
+        "sentence_b": "我刚买了一部新款苹果手机。",
+        "target": "苹果",
+        "cosine": 0.7668,
+        "static_cosine": 1.0,
+        "gap": 0.2332,
+        "layer_cosine": [
+          {
+            "layer": 1,
+            "cosine": 0.8862
+          },
+          {
+            "layer": 2,
+            "cosine": 0.8752
+          },
+          {
+            "layer": 3,
+            "cosine": 0.8348
+          },
+          {
+            "layer": 4,
+            "cosine": 0.788
+          },
+          {
+            "layer": 5,
+            "cosine": 0.7921
+          },
+          {
+            "layer": 6,
+            "cosine": 0.8316
+          },
+          {
+            "layer": 7,
+            "cosine": 0.8316
+          },
+          {
+            "layer": 8,
+            "cosine": 0.8026
+          },
+          {
+            "layer": 9,
+            "cosine": 0.7805
+          },
+          {
+            "layer": 10,
+            "cosine": 0.814
+          },
+          {
+            "layer": 11,
+            "cosine": 0.8461
+          },
+          {
+            "layer": 12,
+            "cosine": 0.7825
+          }
+        ],
+        "layers_used": "最后 4 层隐藏状态取均值（第 9–12 层）",
+        "model": "bert-base-chinese",
+        "dim": 768,
+        "tokens_a": [
+          {
+            "token": "[CLS]",
+            "position": 0,
+            "is_target": false
+          },
+          {
+            "token": "我",
+            "position": 1,
+            "is_target": false
+          },
+          {
+            "token": "今",
+            "position": 2,
+            "is_target": false
+          },
+          {
+            "token": "天",
+            "position": 3,
+            "is_target": false
+          },
+          {
+            "token": "在",
+            "position": 4,
+            "is_target": false
+          },
+          {
+            "token": "超",
+            "position": 5,
+            "is_target": false
+          },
+          {
+            "token": "市",
+            "position": 6,
+            "is_target": false
+          },
+          {
+            "token": "买",
+            "position": 7,
+            "is_target": false
+          },
+          {
+            "token": "了",
+            "position": 8,
+            "is_target": false
+          },
+          {
+            "token": "一",
+            "position": 9,
+            "is_target": false
+          },
+          {
+            "token": "个",
+            "position": 10,
+            "is_target": false
+          },
+          {
+            "token": "很",
+            "position": 11,
+            "is_target": false
+          },
+          {
+            "token": "甜",
+            "position": 12,
+            "is_target": false
+          },
+          {
+            "token": "的",
+            "position": 13,
+            "is_target": false
+          },
+          {
+            "token": "苹",
+            "position": 14,
+            "is_target": true
+          },
+          {
+            "token": "果",
+            "position": 15,
+            "is_target": true
+          },
+          {
+            "token": "。",
+            "position": 16,
+            "is_target": false
+          },
+          {
+            "token": "[SEP]",
+            "position": 17,
+            "is_target": false
+          }
+        ],
+        "tokens_b": [
+          {
+            "token": "[CLS]",
+            "position": 0,
+            "is_target": false
+          },
+          {
+            "token": "我",
+            "position": 1,
+            "is_target": false
+          },
+          {
+            "token": "刚",
+            "position": 2,
+            "is_target": false
+          },
+          {
+            "token": "买",
+            "position": 3,
+            "is_target": false
+          },
+          {
+            "token": "了",
+            "position": 4,
+            "is_target": false
+          },
+          {
+            "token": "一",
+            "position": 5,
+            "is_target": false
+          },
+          {
+            "token": "部",
+            "position": 6,
+            "is_target": false
+          },
+          {
+            "token": "新",
+            "position": 7,
+            "is_target": false
+          },
+          {
+            "token": "款",
+            "position": 8,
+            "is_target": false
+          },
+          {
+            "token": "苹",
+            "position": 9,
+            "is_target": true
+          },
+          {
+            "token": "果",
+            "position": 10,
+            "is_target": true
+          },
+          {
+            "token": "手",
+            "position": 11,
+            "is_target": false
+          },
+          {
+            "token": "机",
+            "position": 12,
+            "is_target": false
+          },
+          {
+            "token": "。",
+            "position": 13,
+            "is_target": false
+          },
+          {
+            "token": "[SEP]",
+            "position": 14,
+            "is_target": false
+          },
+          {
+            "token": "[PAD]",
+            "position": 15,
+            "is_target": false
+          },
+          {
+            "token": "[PAD]",
+            "position": 16,
+            "is_target": false
+          },
+          {
+            "token": "[PAD]",
+            "position": 17,
+            "is_target": false
+          }
+        ],
+        "target_tokens_a": [
+          "苹",
+          "果"
+        ],
+        "target_tokens_b": [
+          "苹",
+          "果"
+        ],
+        "vector_preview_a": [
+          1.661,
+          -1.4045,
+          -0.3151,
+          -0.6885,
+          0.2434,
+          -1.4257,
+          0.9083,
+          0.581,
+          -0.0105,
+          0.7022,
+          -0.0556,
+          -0.939,
+          0.4838,
+          -0.1476,
+          1.1447,
+          0.6602,
+          0.0644,
+          0.3108,
+          0.1263,
+          0.0852,
+          -0.6547,
+          0.8887,
+          0.3459,
+          0.0288
+        ],
+        "vector_preview_b": [
+          0.756,
+          -0.8785,
+          0.0446,
+          0.1893,
+          1.0934,
+          -1.4724,
+          0.3198,
+          0.3055,
+          -0.1094,
+          0.7064,
+          0.6032,
+          0.3162,
+          -0.3755,
+          0.0426,
+          0.7156,
+          0.9953,
+          -0.3412,
+          0.0268,
+          0.5611,
+          0.1533,
+          -0.4936,
+          0.9851,
+          0.0889,
+          -0.1769
+        ],
+        "norm_a": 19.5654,
+        "norm_b": 19.5479,
+        "device": "cuda"
+      },
+      "live_same": {
+        "sentence_a": "我今天在超市买了一个很甜的苹果。",
+        "sentence_b": "这个苹果是红富士，吃起来特别脆。",
+        "target": "苹果",
+        "cosine": 0.9256,
+        "static_cosine": 1.0,
+        "gap": 0.0744,
+        "layer_cosine": [
+          {
+            "layer": 1,
+            "cosine": 0.8902
+          },
+          {
+            "layer": 2,
+            "cosine": 0.9051
+          },
+          {
+            "layer": 3,
+            "cosine": 0.8883
+          },
+          {
+            "layer": 4,
+            "cosine": 0.9045
+          },
+          {
+            "layer": 5,
+            "cosine": 0.9118
+          },
+          {
+            "layer": 6,
+            "cosine": 0.9239
+          },
+          {
+            "layer": 7,
+            "cosine": 0.9196
+          },
+          {
+            "layer": 8,
+            "cosine": 0.9174
+          },
+          {
+            "layer": 9,
+            "cosine": 0.9217
+          },
+          {
+            "layer": 10,
+            "cosine": 0.9387
+          },
+          {
+            "layer": 11,
+            "cosine": 0.9502
+          },
+          {
+            "layer": 12,
+            "cosine": 0.9061
+          }
+        ],
+        "layers_used": "最后 4 层隐藏状态取均值（第 9–12 层）",
+        "model": "bert-base-chinese",
+        "dim": 768,
+        "tokens_a": [
+          {
+            "token": "[CLS]",
+            "position": 0,
+            "is_target": false
+          },
+          {
+            "token": "我",
+            "position": 1,
+            "is_target": false
+          },
+          {
+            "token": "今",
+            "position": 2,
+            "is_target": false
+          },
+          {
+            "token": "天",
+            "position": 3,
+            "is_target": false
+          },
+          {
+            "token": "在",
+            "position": 4,
+            "is_target": false
+          },
+          {
+            "token": "超",
+            "position": 5,
+            "is_target": false
+          },
+          {
+            "token": "市",
+            "position": 6,
+            "is_target": false
+          },
+          {
+            "token": "买",
+            "position": 7,
+            "is_target": false
+          },
+          {
+            "token": "了",
+            "position": 8,
+            "is_target": false
+          },
+          {
+            "token": "一",
+            "position": 9,
+            "is_target": false
+          },
+          {
+            "token": "个",
+            "position": 10,
+            "is_target": false
+          },
+          {
+            "token": "很",
+            "position": 11,
+            "is_target": false
+          },
+          {
+            "token": "甜",
+            "position": 12,
+            "is_target": false
+          },
+          {
+            "token": "的",
+            "position": 13,
+            "is_target": false
+          },
+          {
+            "token": "苹",
+            "position": 14,
+            "is_target": true
+          },
+          {
+            "token": "果",
+            "position": 15,
+            "is_target": true
+          },
+          {
+            "token": "。",
+            "position": 16,
+            "is_target": false
+          },
+          {
+            "token": "[SEP]",
+            "position": 17,
+            "is_target": false
+          }
+        ],
+        "tokens_b": [
+          {
+            "token": "[CLS]",
+            "position": 0,
+            "is_target": false
+          },
+          {
+            "token": "这",
+            "position": 1,
+            "is_target": false
+          },
+          {
+            "token": "个",
+            "position": 2,
+            "is_target": false
+          },
+          {
+            "token": "苹",
+            "position": 3,
+            "is_target": true
+          },
+          {
+            "token": "果",
+            "position": 4,
+            "is_target": true
+          },
+          {
+            "token": "是",
+            "position": 5,
+            "is_target": false
+          },
+          {
+            "token": "红",
+            "position": 6,
+            "is_target": false
+          },
+          {
+            "token": "富",
+            "position": 7,
+            "is_target": false
+          },
+          {
+            "token": "士",
+            "position": 8,
+            "is_target": false
+          },
+          {
+            "token": "，",
+            "position": 9,
+            "is_target": false
+          },
+          {
+            "token": "吃",
+            "position": 10,
+            "is_target": false
+          },
+          {
+            "token": "起",
+            "position": 11,
+            "is_target": false
+          },
+          {
+            "token": "来",
+            "position": 12,
+            "is_target": false
+          },
+          {
+            "token": "特",
+            "position": 13,
+            "is_target": false
+          },
+          {
+            "token": "别",
+            "position": 14,
+            "is_target": false
+          },
+          {
+            "token": "脆",
+            "position": 15,
+            "is_target": false
+          },
+          {
+            "token": "。",
+            "position": 16,
+            "is_target": false
+          },
+          {
+            "token": "[SEP]",
+            "position": 17,
+            "is_target": false
+          }
+        ],
+        "target_tokens_a": [
+          "苹",
+          "果"
+        ],
+        "target_tokens_b": [
+          "苹",
+          "果"
+        ],
+        "vector_preview_a": [
+          1.661,
+          -1.4045,
+          -0.3151,
+          -0.6885,
+          0.2434,
+          -1.4257,
+          0.9083,
+          0.581,
+          -0.0105,
+          0.7022,
+          -0.0556,
+          -0.939,
+          0.4838,
+          -0.1476,
+          1.1447,
+          0.6602,
+          0.0644,
+          0.3108,
+          0.1263,
+          0.0852,
+          -0.6547,
+          0.8887,
+          0.3459,
+          0.0288
+        ],
+        "vector_preview_b": [
+          1.5219,
+          -0.8556,
+          -0.0653,
+          -0.8787,
+          0.0329,
+          -1.6671,
+          1.1312,
+          0.606,
+          -0.0775,
+          0.8466,
+          -0.232,
+          -1.0747,
+          0.6967,
+          0.0593,
+          1.0324,
+          1.0959,
+          0.511,
+          -0.2336,
+          0.5702,
+          0.0212,
+          -0.6551,
+          0.3648,
+          0.2396,
+          -0.0979
+        ],
+        "norm_a": 19.5654,
+        "norm_b": 20.1919,
+        "device": "cuda"
+      }
+    },
+    {
+      "word": "阳光",
+      "senseA": "性格开朗",
+      "senseB": "太阳光",
+      "sentA": "他是个很阳光的男孩，谁见了都喜欢。",
+      "sentB": "今天的阳光非常刺眼，我睁不开眼。",
+      "sentA2": "正午的阳光晒得地面发烫。",
+      "cos_amb": 0.6495,
+      "cos_same": 0.9247,
+      "gap": 0.2752,
+      "baseline_with": "sentB",
+      "live_amb": {
+        "sentence_a": "他是个很阳光的男孩，谁见了都喜欢。",
+        "sentence_b": "今天的阳光非常刺眼，我睁不开眼。",
+        "target": "阳光",
+        "cosine": 0.6495,
+        "static_cosine": 1.0,
+        "gap": 0.3505,
+        "layer_cosine": [
+          {
+            "layer": 1,
+            "cosine": 0.9542
+          },
+          {
+            "layer": 2,
+            "cosine": 0.9494
+          },
+          {
+            "layer": 3,
+            "cosine": 0.8806
+          },
+          {
+            "layer": 4,
+            "cosine": 0.8181
+          },
+          {
+            "layer": 5,
+            "cosine": 0.7717
+          },
+          {
+            "layer": 6,
+            "cosine": 0.7137
+          },
+          {
+            "layer": 7,
+            "cosine": 0.708
+          },
+          {
+            "layer": 8,
+            "cosine": 0.6924
+          },
+          {
+            "layer": 9,
+            "cosine": 0.7011
+          },
+          {
+            "layer": 10,
+            "cosine": 0.7235
+          },
+          {
+            "layer": 11,
+            "cosine": 0.7382
+          },
+          {
+            "layer": 12,
+            "cosine": 0.7623
+          }
+        ],
+        "layers_used": "最后 4 层隐藏状态取均值（第 9–12 层）",
+        "model": "bert-base-chinese",
+        "dim": 768,
+        "tokens_a": [
+          {
+            "token": "[CLS]",
+            "position": 0,
+            "is_target": false
+          },
+          {
+            "token": "他",
+            "position": 1,
+            "is_target": false
+          },
+          {
+            "token": "是",
+            "position": 2,
+            "is_target": false
+          },
+          {
+            "token": "个",
+            "position": 3,
+            "is_target": false
+          },
+          {
+            "token": "很",
+            "position": 4,
+            "is_target": false
+          },
+          {
+            "token": "阳",
+            "position": 5,
+            "is_target": true
+          },
+          {
+            "token": "光",
+            "position": 6,
+            "is_target": true
+          },
+          {
+            "token": "的",
+            "position": 7,
+            "is_target": false
+          },
+          {
+            "token": "男",
+            "position": 8,
+            "is_target": false
+          },
+          {
+            "token": "孩",
+            "position": 9,
+            "is_target": false
+          },
+          {
+            "token": "，",
+            "position": 10,
+            "is_target": false
+          },
+          {
+            "token": "谁",
+            "position": 11,
+            "is_target": false
+          },
+          {
+            "token": "见",
+            "position": 12,
+            "is_target": false
+          },
+          {
+            "token": "了",
+            "position": 13,
+            "is_target": false
+          },
+          {
+            "token": "都",
+            "position": 14,
+            "is_target": false
+          },
+          {
+            "token": "喜",
+            "position": 15,
+            "is_target": false
+          },
+          {
+            "token": "欢",
+            "position": 16,
+            "is_target": false
+          },
+          {
+            "token": "。",
+            "position": 17,
+            "is_target": false
+          },
+          {
+            "token": "[SEP]",
+            "position": 18,
+            "is_target": false
+          }
+        ],
+        "tokens_b": [
+          {
+            "token": "[CLS]",
+            "position": 0,
+            "is_target": false
+          },
+          {
+            "token": "今",
+            "position": 1,
+            "is_target": false
+          },
+          {
+            "token": "天",
+            "position": 2,
+            "is_target": false
+          },
+          {
+            "token": "的",
+            "position": 3,
+            "is_target": false
+          },
+          {
+            "token": "阳",
+            "position": 4,
+            "is_target": true
+          },
+          {
+            "token": "光",
+            "position": 5,
+            "is_target": true
+          },
+          {
+            "token": "非",
+            "position": 6,
+            "is_target": false
+          },
+          {
+            "token": "常",
+            "position": 7,
+            "is_target": false
+          },
+          {
+            "token": "刺",
+            "position": 8,
+            "is_target": false
+          },
+          {
+            "token": "眼",
+            "position": 9,
+            "is_target": false
+          },
+          {
+            "token": "，",
+            "position": 10,
+            "is_target": false
+          },
+          {
+            "token": "我",
+            "position": 11,
+            "is_target": false
+          },
+          {
+            "token": "睁",
+            "position": 12,
+            "is_target": false
+          },
+          {
+            "token": "不",
+            "position": 13,
+            "is_target": false
+          },
+          {
+            "token": "开",
+            "position": 14,
+            "is_target": false
+          },
+          {
+            "token": "眼",
+            "position": 15,
+            "is_target": false
+          },
+          {
+            "token": "。",
+            "position": 16,
+            "is_target": false
+          },
+          {
+            "token": "[SEP]",
+            "position": 17,
+            "is_target": false
+          },
+          {
+            "token": "[PAD]",
+            "position": 18,
+            "is_target": false
+          }
+        ],
+        "target_tokens_a": [
+          "阳",
+          "光"
+        ],
+        "target_tokens_b": [
+          "阳",
+          "光"
+        ],
+        "vector_preview_a": [
+          1.4724,
+          0.0936,
+          0.0835,
+          0.0644,
+          0.4471,
+          -0.3343,
+          0.0928,
+          0.0691,
+          0.6059,
+          0.7199,
+          -1.1627,
+          -0.1024,
+          -1.1162,
+          -0.0147,
+          1.0027,
+          -0.0304,
+          0.1166,
+          -0.4558,
+          -0.3373,
+          -0.2699,
+          -0.1652,
+          0.2794,
+          0.1978,
+          0.6437
+        ],
+        "vector_preview_b": [
+          1.5106,
+          -0.3042,
+          0.2671,
+          -0.3955,
+          0.0634,
+          -1.1417,
+          0.0262,
+          -0.3746,
+          0.2734,
+          0.2358,
+          -0.4297,
+          0.2231,
+          -0.2902,
+          1.1989,
+          1.4781,
+          0.5353,
+          -0.0015,
+          -0.1477,
+          -0.5664,
+          -0.9607,
+          -0.5754,
+          0.749,
+          0.5526,
+          -0.0515
+        ],
+        "norm_a": 18.3143,
+        "norm_b": 18.6545,
+        "device": "cuda"
+      },
+      "live_same": {
+        "sentence_a": "今天的阳光非常刺眼，我睁不开眼。",
+        "sentence_b": "正午的阳光晒得地面发烫。",
+        "target": "阳光",
+        "cosine": 0.9247,
+        "static_cosine": 1.0,
+        "gap": 0.0753,
+        "layer_cosine": [
+          {
+            "layer": 1,
+            "cosine": 0.9569
+          },
+          {
+            "layer": 2,
+            "cosine": 0.9597
+          },
+          {
+            "layer": 3,
+            "cosine": 0.9485
+          },
+          {
+            "layer": 4,
+            "cosine": 0.9366
+          },
+          {
+            "layer": 5,
+            "cosine": 0.9326
+          },
+          {
+            "layer": 6,
+            "cosine": 0.9467
+          },
+          {
+            "layer": 7,
+            "cosine": 0.9425
+          },
+          {
+            "layer": 8,
+            "cosine": 0.9366
+          },
+          {
+            "layer": 9,
+            "cosine": 0.9425
+          },
+          {
+            "layer": 10,
+            "cosine": 0.9345
+          },
+          {
+            "layer": 11,
+            "cosine": 0.9323
+          },
+          {
+            "layer": 12,
+            "cosine": 0.9412
+          }
+        ],
+        "layers_used": "最后 4 层隐藏状态取均值（第 9–12 层）",
+        "model": "bert-base-chinese",
+        "dim": 768,
+        "tokens_a": [
+          {
+            "token": "[CLS]",
+            "position": 0,
+            "is_target": false
+          },
+          {
+            "token": "今",
+            "position": 1,
+            "is_target": false
+          },
+          {
+            "token": "天",
+            "position": 2,
+            "is_target": false
+          },
+          {
+            "token": "的",
+            "position": 3,
+            "is_target": false
+          },
+          {
+            "token": "阳",
+            "position": 4,
+            "is_target": true
+          },
+          {
+            "token": "光",
+            "position": 5,
+            "is_target": true
+          },
+          {
+            "token": "非",
+            "position": 6,
+            "is_target": false
+          },
+          {
+            "token": "常",
+            "position": 7,
+            "is_target": false
+          },
+          {
+            "token": "刺",
+            "position": 8,
+            "is_target": false
+          },
+          {
+            "token": "眼",
+            "position": 9,
+            "is_target": false
+          },
+          {
+            "token": "，",
+            "position": 10,
+            "is_target": false
+          },
+          {
+            "token": "我",
+            "position": 11,
+            "is_target": false
+          },
+          {
+            "token": "睁",
+            "position": 12,
+            "is_target": false
+          },
+          {
+            "token": "不",
+            "position": 13,
+            "is_target": false
+          },
+          {
+            "token": "开",
+            "position": 14,
+            "is_target": false
+          },
+          {
+            "token": "眼",
+            "position": 15,
+            "is_target": false
+          },
+          {
+            "token": "。",
+            "position": 16,
+            "is_target": false
+          },
+          {
+            "token": "[SEP]",
+            "position": 17,
+            "is_target": false
+          }
+        ],
+        "tokens_b": [
+          {
+            "token": "[CLS]",
+            "position": 0,
+            "is_target": false
+          },
+          {
+            "token": "正",
+            "position": 1,
+            "is_target": false
+          },
+          {
+            "token": "午",
+            "position": 2,
+            "is_target": false
+          },
+          {
+            "token": "的",
+            "position": 3,
+            "is_target": false
+          },
+          {
+            "token": "阳",
+            "position": 4,
+            "is_target": true
+          },
+          {
+            "token": "光",
+            "position": 5,
+            "is_target": true
+          },
+          {
+            "token": "晒",
+            "position": 6,
+            "is_target": false
+          },
+          {
+            "token": "得",
+            "position": 7,
+            "is_target": false
+          },
+          {
+            "token": "地",
+            "position": 8,
+            "is_target": false
+          },
+          {
+            "token": "面",
+            "position": 9,
+            "is_target": false
+          },
+          {
+            "token": "发",
+            "position": 10,
+            "is_target": false
+          },
+          {
+            "token": "烫",
+            "position": 11,
+            "is_target": false
+          },
+          {
+            "token": "。",
+            "position": 12,
+            "is_target": false
+          },
+          {
+            "token": "[SEP]",
+            "position": 13,
+            "is_target": false
+          },
+          {
+            "token": "[PAD]",
+            "position": 14,
+            "is_target": false
+          },
+          {
+            "token": "[PAD]",
+            "position": 15,
+            "is_target": false
+          },
+          {
+            "token": "[PAD]",
+            "position": 16,
+            "is_target": false
+          },
+          {
+            "token": "[PAD]",
+            "position": 17,
+            "is_target": false
+          }
+        ],
+        "target_tokens_a": [
+          "阳",
+          "光"
+        ],
+        "target_tokens_b": [
+          "阳",
+          "光"
+        ],
+        "vector_preview_a": [
+          1.5106,
+          -0.3042,
+          0.2671,
+          -0.3955,
+          0.0634,
+          -1.1417,
+          0.0262,
+          -0.3746,
+          0.2734,
+          0.2358,
+          -0.4297,
+          0.2231,
+          -0.2902,
+          1.1989,
+          1.4781,
+          0.5353,
+          -0.0015,
+          -0.1477,
+          -0.5664,
+          -0.9607,
+          -0.5754,
+          0.749,
+          0.5526,
+          -0.0515
+        ],
+        "vector_preview_b": [
+          1.2604,
+          -0.0396,
+          0.101,
+          -0.7732,
+          -0.0691,
+          -1.5309,
+          -0.2794,
+          -0.0547,
+          0.2944,
+          0.3103,
+          -0.5132,
+          0.2186,
+          -0.1859,
+          1.5411,
+          1.5369,
+          0.8237,
+          0.183,
+          -0.1118,
+          -0.8169,
+          -1.0794,
+          -0.7528,
+          1.0529,
+          0.9214,
+          -0.1605
+        ],
+        "norm_a": 18.6545,
+        "norm_b": 19.0182,
+        "device": "cuda"
+      }
+    },
+    {
+      "word": "花",
+      "senseA": "花朵",
+      "senseB": "花钱",
+      "sentA": "公园里的花开了，特别香。",
+      "sentB": "他昨天花了两千块买球鞋。",
+      "sentA2": "阳台上那盆花开得正好。",
+      "cos_amb": 0.4794,
+      "cos_same": 0.9301,
+      "gap": 0.4508,
+      "baseline_with": "sentA",
+      "live_amb": {
+        "sentence_a": "公园里的花开了，特别香。",
+        "sentence_b": "他昨天花了两千块买球鞋。",
+        "target": "花",
+        "cosine": 0.4794,
+        "static_cosine": 1.0,
+        "gap": 0.5206,
+        "layer_cosine": [
+          {
+            "layer": 1,
+            "cosine": 0.9015
+          },
+          {
+            "layer": 2,
+            "cosine": 0.8031
+          },
+          {
+            "layer": 3,
+            "cosine": 0.6637
+          },
+          {
+            "layer": 4,
+            "cosine": 0.6348
+          },
+          {
+            "layer": 5,
+            "cosine": 0.607
+          },
+          {
+            "layer": 6,
+            "cosine": 0.6487
+          },
+          {
+            "layer": 7,
+            "cosine": 0.6381
+          },
+          {
+            "layer": 8,
+            "cosine": 0.5847
+          },
+          {
+            "layer": 9,
+            "cosine": 0.5363
+          },
+          {
+            "layer": 10,
+            "cosine": 0.5828
+          },
+          {
+            "layer": 11,
+            "cosine": 0.6077
+          },
+          {
+            "layer": 12,
+            "cosine": 0.5852
+          }
+        ],
+        "layers_used": "最后 4 层隐藏状态取均值（第 9–12 层）",
+        "model": "bert-base-chinese",
+        "dim": 768,
+        "tokens_a": [
+          {
+            "token": "[CLS]",
+            "position": 0,
+            "is_target": false
+          },
+          {
+            "token": "公",
+            "position": 1,
+            "is_target": false
+          },
+          {
+            "token": "园",
+            "position": 2,
+            "is_target": false
+          },
+          {
+            "token": "里",
+            "position": 3,
+            "is_target": false
+          },
+          {
+            "token": "的",
+            "position": 4,
+            "is_target": false
+          },
+          {
+            "token": "花",
+            "position": 5,
+            "is_target": true
+          },
+          {
+            "token": "开",
+            "position": 6,
+            "is_target": false
+          },
+          {
+            "token": "了",
+            "position": 7,
+            "is_target": false
+          },
+          {
+            "token": "，",
+            "position": 8,
+            "is_target": false
+          },
+          {
+            "token": "特",
+            "position": 9,
+            "is_target": false
+          },
+          {
+            "token": "别",
+            "position": 10,
+            "is_target": false
+          },
+          {
+            "token": "香",
+            "position": 11,
+            "is_target": false
+          },
+          {
+            "token": "。",
+            "position": 12,
+            "is_target": false
+          },
+          {
+            "token": "[SEP]",
+            "position": 13,
+            "is_target": false
+          }
+        ],
+        "tokens_b": [
+          {
+            "token": "[CLS]",
+            "position": 0,
+            "is_target": false
+          },
+          {
+            "token": "他",
+            "position": 1,
+            "is_target": false
+          },
+          {
+            "token": "昨",
+            "position": 2,
+            "is_target": false
+          },
+          {
+            "token": "天",
+            "position": 3,
+            "is_target": false
+          },
+          {
+            "token": "花",
+            "position": 4,
+            "is_target": true
+          },
+          {
+            "token": "了",
+            "position": 5,
+            "is_target": false
+          },
+          {
+            "token": "两",
+            "position": 6,
+            "is_target": false
+          },
+          {
+            "token": "千",
+            "position": 7,
+            "is_target": false
+          },
+          {
+            "token": "块",
+            "position": 8,
+            "is_target": false
+          },
+          {
+            "token": "买",
+            "position": 9,
+            "is_target": false
+          },
+          {
+            "token": "球",
+            "position": 10,
+            "is_target": false
+          },
+          {
+            "token": "鞋",
+            "position": 11,
+            "is_target": false
+          },
+          {
+            "token": "。",
+            "position": 12,
+            "is_target": false
+          },
+          {
+            "token": "[SEP]",
+            "position": 13,
+            "is_target": false
+          }
+        ],
+        "target_tokens_a": [
+          "花"
+        ],
+        "target_tokens_b": [
+          "花"
+        ],
+        "vector_preview_a": [
+          1.7462,
+          -0.7287,
+          -0.5259,
+          -0.7012,
+          -1.1299,
+          -0.9052,
+          0.5099,
+          0.5593,
+          0.506,
+          -0.4196,
+          -0.4995,
+          -1.1221,
+          0.4185,
+          -0.6508,
+          0.8922,
+          -0.3241,
+          1.4115,
+          1.4794,
+          -0.7315,
+          0.1394,
+          -0.7037,
+          -0.076,
+          -0.2304,
+          -0.3218
+        ],
+        "vector_preview_b": [
+          1.3984,
+          0.3442,
+          0.5977,
+          0.0247,
+          0.2037,
+          -0.8407,
+          -0.2597,
+          0.2197,
+          -0.0999,
+          -0.4039,
+          -0.7504,
+          -0.7631,
+          -0.1131,
+          -0.2068,
+          0.1662,
+          -0.8412,
+          0.8816,
+          1.2523,
+          -0.1679,
+          0.0049,
+          -0.0463,
+          -0.2464,
+          -1.046,
+          -0.3103
+        ],
+        "norm_a": 20.3653,
+        "norm_b": 19.6709,
+        "device": "cuda"
+      },
+      "live_same": {
+        "sentence_a": "公园里的花开了，特别香。",
+        "sentence_b": "阳台上那盆花开得正好。",
+        "target": "花",
+        "cosine": 0.9301,
+        "static_cosine": 1.0,
+        "gap": 0.0699,
+        "layer_cosine": [
+          {
+            "layer": 1,
+            "cosine": 0.9146
+          },
+          {
+            "layer": 2,
+            "cosine": 0.9196
+          },
+          {
+            "layer": 3,
+            "cosine": 0.8935
+          },
+          {
+            "layer": 4,
+            "cosine": 0.8979
+          },
+          {
+            "layer": 5,
+            "cosine": 0.9052
+          },
+          {
+            "layer": 6,
+            "cosine": 0.9247
+          },
+          {
+            "layer": 7,
+            "cosine": 0.9293
+          },
+          {
+            "layer": 8,
+            "cosine": 0.9261
+          },
+          {
+            "layer": 9,
+            "cosine": 0.9364
+          },
+          {
+            "layer": 10,
+            "cosine": 0.9435
+          },
+          {
+            "layer": 11,
+            "cosine": 0.9469
+          },
+          {
+            "layer": 12,
+            "cosine": 0.9235
+          }
+        ],
+        "layers_used": "最后 4 层隐藏状态取均值（第 9–12 层）",
+        "model": "bert-base-chinese",
+        "dim": 768,
+        "tokens_a": [
+          {
+            "token": "[CLS]",
+            "position": 0,
+            "is_target": false
+          },
+          {
+            "token": "公",
+            "position": 1,
+            "is_target": false
+          },
+          {
+            "token": "园",
+            "position": 2,
+            "is_target": false
+          },
+          {
+            "token": "里",
+            "position": 3,
+            "is_target": false
+          },
+          {
+            "token": "的",
+            "position": 4,
+            "is_target": false
+          },
+          {
+            "token": "花",
+            "position": 5,
+            "is_target": true
+          },
+          {
+            "token": "开",
+            "position": 6,
+            "is_target": false
+          },
+          {
+            "token": "了",
+            "position": 7,
+            "is_target": false
+          },
+          {
+            "token": "，",
+            "position": 8,
+            "is_target": false
+          },
+          {
+            "token": "特",
+            "position": 9,
+            "is_target": false
+          },
+          {
+            "token": "别",
+            "position": 10,
+            "is_target": false
+          },
+          {
+            "token": "香",
+            "position": 11,
+            "is_target": false
+          },
+          {
+            "token": "。",
+            "position": 12,
+            "is_target": false
+          },
+          {
+            "token": "[SEP]",
+            "position": 13,
+            "is_target": false
+          }
+        ],
+        "tokens_b": [
+          {
+            "token": "[CLS]",
+            "position": 0,
+            "is_target": false
+          },
+          {
+            "token": "阳",
+            "position": 1,
+            "is_target": false
+          },
+          {
+            "token": "台",
+            "position": 2,
+            "is_target": false
+          },
+          {
+            "token": "上",
+            "position": 3,
+            "is_target": false
+          },
+          {
+            "token": "那",
+            "position": 4,
+            "is_target": false
+          },
+          {
+            "token": "盆",
+            "position": 5,
+            "is_target": false
+          },
+          {
+            "token": "花",
+            "position": 6,
+            "is_target": true
+          },
+          {
+            "token": "开",
+            "position": 7,
+            "is_target": false
+          },
+          {
+            "token": "得",
+            "position": 8,
+            "is_target": false
+          },
+          {
+            "token": "正",
+            "position": 9,
+            "is_target": false
+          },
+          {
+            "token": "好",
+            "position": 10,
+            "is_target": false
+          },
+          {
+            "token": "。",
+            "position": 11,
+            "is_target": false
+          },
+          {
+            "token": "[SEP]",
+            "position": 12,
+            "is_target": false
+          },
+          {
+            "token": "[PAD]",
+            "position": 13,
+            "is_target": false
+          }
+        ],
+        "target_tokens_a": [
+          "花"
+        ],
+        "target_tokens_b": [
+          "花"
+        ],
+        "vector_preview_a": [
+          1.7462,
+          -0.7287,
+          -0.5259,
+          -0.7012,
+          -1.1299,
+          -0.9052,
+          0.5099,
+          0.5593,
+          0.506,
+          -0.4196,
+          -0.4995,
+          -1.1221,
+          0.4185,
+          -0.6508,
+          0.8922,
+          -0.3241,
+          1.4115,
+          1.4794,
+          -0.7315,
+          0.1394,
+          -0.7037,
+          -0.076,
+          -0.2304,
+          -0.3218
+        ],
+        "vector_preview_b": [
+          1.2974,
+          -0.8742,
+          -0.6543,
+          -0.2244,
+          -0.6633,
+          -1.0742,
+          0.4117,
+          0.8443,
+          0.201,
+          -0.3097,
+          -0.4468,
+          -0.8165,
+          0.2874,
+          -0.6661,
+          1.0246,
+          -0.3282,
+          1.1755,
+          1.2616,
+          -0.9137,
+          0.0615,
+          -0.505,
+          -0.2265,
+          -0.056,
+          -0.5377
+        ],
+        "norm_a": 20.3653,
+        "norm_b": 20.2867,
+        "device": "cuda"
+      }
+    }
+  ]
+}

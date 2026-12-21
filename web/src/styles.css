@@ -5619,3 +5619,16 @@ input[type="range"]::-moz-range-thumb {
     padding: 10px 12px;
   }
 }
+
+/* 页面不显示页脚；演示模式下给底部控制条留出安全距离 */
+.site-footer {
+  display: none;
+}
+.demo-active .page {
+  padding-bottom: 170px;
+}
+@media (max-width: 860px) {
+  .demo-active .page {
+    padding-bottom: 190px;
+  }
+}

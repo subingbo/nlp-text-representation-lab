@@ -43,21 +43,6 @@ function Header() {
   )
 }
 
-function Footer() {
-  return (
-    <footer className="site-footer">
-      <div className="site-footer-inner">
-        <div>
-          <strong>文本表示实验台 · 自然语言处理课程实验</strong>
-        </div>
-        <div className="footer-meta">
-          语料：《西游记》公版文本 · CBOW / Skip-Gram 本地真实训练 · BERT 本地推理 · 无外部 CDN
-        </div>
-      </div>
-    </footer>
-  )
-}
-
 function DemoDock() {
   const { active, index, step, total, next, prev, go, stopDemo } = useDemo()
   if (!active) return null
@@ -118,7 +103,6 @@ export function Layout() {
       <main className="page">
         <Outlet />
       </main>
-      <Footer />
       <DemoDock />
     </div>
   )

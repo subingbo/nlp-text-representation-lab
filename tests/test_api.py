@@ -98,5 +98,5 @@ def test_explore_and_spa(client):
     presets = client.get("/api/train/presets").json()["presets"]
     assert len(presets) == 2 and presets[0]["tokens"] > 500
     index = client.get("/")
-    assert index.status_code == 200 and "文本表示实验台" in index.text
+    assert index.status_code == 200 and "NLP 实验工作台" in index.text
     assert client.get("/api/does-not-exist").status_code == 404

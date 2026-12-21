@@ -77,8 +77,10 @@ class StaticEmbeddingModel:
                 break
         return out
 
-    def _top_predictions(self, emb: np.ndarray, top_k: int = 5) -> list[dict[str, Any]]:
+    def _top_predictions(self, emb: np.ndarray, top_k: int = 5, exclude_idx: int | None = None) -> list[dict[str, Any]]:
         scores = self.w_out @ emb.astype(np.float64)
+        if exclude_idx is not None:
+            scores[exclude_idx] = -np.inf
         probs = softmax(scores)
         top = np.argsort(-probs)[:top_k]
         return [
@@ -101,7 +103,7 @@ class StaticEmbeddingModel:
             "used_context": used,
             "unknown_context": unknown,
             "predictions": self._top_predictions(emb, top_k),
-            "note": "训练时用负采样近似；这里用完整 softmax 展示预测分布。",
+            "note": f"预置模型使用完整 Softmax 训练；概率是对全部 {self.vocab_size:,} 个词归一化后的结果。",
         }
 
     def predict_sg(self, center: str, top_k: int = 5) -> dict[str, Any]:
@@ -109,14 +111,15 @@ class StaticEmbeddingModel:
             raise RuntimeError(self.error or "模型未加载")
         if not self.has(center):
             raise ValueError(f"「{center}」不在 Skip-Gram 词表中，换一个词试试。")
-        emb = self.w_in[self.index[center]]
+        center_idx = self.index[center]
+        emb = self.w_in[center_idx]
         return {
             "model": "sg",
             "input": center,
             "used_context": [center],
             "unknown_context": [],
-            "predictions": self._top_predictions(emb, top_k),
-            "note": "训练时用负采样近似；这里用完整 softmax 展示预测分布。",
+            "predictions": self._top_predictions(emb, top_k, exclude_idx=center_idx),
+            "note": f"已排除中心词本身；概率是完整 Softmax 在其余 {self.vocab_size - 1:,} 个词上归一化后的结果。",
         }
 
 

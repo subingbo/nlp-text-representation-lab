@@ -192,3 +192,86 @@ def train_word2vec(
         "pairs": pairs_per_epoch,
         "device": str(dev),
     }
+
+
+def train_word2vec_softmax(
+    algorithm: str,
+    id_seqs: list[list[int]],
+    vocab_size: int,
+    dim: int = 128,
+    window: int = 3,
+    epochs: int = 20,
+    lr: float = 0.003,
+    batch_size: int = 512,
+    device: torch.device | str | None = None,
+    seed: int = 42,
+    on_epoch: Callable[[int, float], None] | None = None,
+    should_cancel: Callable[[], bool] | None = None,
+) -> dict[str, Any]:
+    """完整 Softmax 版本：对全部 V 个词做归一化交叉熵。
+
+    预训练模型使用这个版本，预测时输出的概率是经过全词表归一化的真实概率；
+    实时训练实验室使用负采样近似，便于快速看到训练过程。
+    """
+    if algorithm not in {"cbow", "sg"}:
+        raise ValueError("algorithm 必须是 cbow 或 sg")
+    dev = torch.device(device) if device is not None else pick_device()
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+
+    if algorithm == "cbow":
+        centers_np, ctx_np = build_cbow_arrays(id_seqs, window)
+        if len(centers_np) == 0:
+            raise ValueError("没有可用的训练样本，请提供更长的语料")
+    else:
+        centers_np, ctx_np = build_sg_arrays(id_seqs, window)
+        if len(centers_np) == 0:
+            raise ValueError("没有可用的训练样本，请提供更长的语料")
+
+    centers_t = torch.tensor(centers_np, dtype=torch.long, device=dev)
+    targets_t = torch.tensor(ctx_np, dtype=torch.long, device=dev)
+    n_total = int(len(centers_np))
+
+    bound = 0.5 / max(dim, 1)
+    w_in = ((torch.rand(vocab_size, dim, device=dev) * 2 - 1) * bound).requires_grad_(True)
+    w_out = torch.zeros(vocab_size, dim, device=dev, requires_grad=True)
+    optimizer = torch.optim.Adam([w_in, w_out], lr=lr)
+
+    loss_history: list[float] = []
+    for epoch in range(1, epochs + 1):
+        if should_cancel is not None and should_cancel():
+            raise InterruptedError("训练已取消")
+        perm = torch.randperm(n_total, device=dev)
+        total_loss = 0.0
+        for start in range(0, n_total, batch_size):
+            if should_cancel is not None and should_cancel():
+                raise InterruptedError("训练已取消")
+            idx = perm[start : start + batch_size]
+            bsz = int(idx.numel())
+            if algorithm == "cbow":
+                ctx = targets_t[idx]
+                mask = (ctx >= 0).float()
+                ctx_vec = w_in[ctx.clamp(min=0)]
+                emb = (ctx_vec * mask.unsqueeze(-1)).sum(dim=1) / mask.sum(dim=1, keepdim=True).clamp(min=1.0)
+                tgt = centers_t[idx]
+            else:
+                emb = w_in[centers_t[idx]]
+                tgt = targets_t[idx]
+            logits = emb @ w_out.t()
+            loss = F.cross_entropy(logits, tgt)
+            optimizer.zero_grad(set_to_none=True)
+            loss.backward()
+            optimizer.step()
+            total_loss += float(loss.detach().cpu().item()) * bsz
+        avg_loss = total_loss / max(n_total, 1)
+        loss_history.append(round(float(avg_loss), 6))
+        if on_epoch is not None:
+            on_epoch(epoch, avg_loss)
+
+    return {
+        "w_in": w_in.detach().cpu().numpy().astype(np.float32),
+        "w_out": w_out.detach().cpu().numpy().astype(np.float32),
+        "loss_history": loss_history,
+        "pairs": n_total,
+        "device": str(dev),
+    }

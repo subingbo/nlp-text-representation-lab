@@ -33,7 +33,7 @@ from app.nlp.common import (
 )
 from app.nlp.corpus import corpus_store
 from app.nlp.lsa import build_builtin_lsa, save_builtin_lsa
-from app.nlp.word2vec import pick_device, train_word2vec
+from app.nlp.word2vec import pick_device, train_word2vec_softmax
 
 CURATED_SAMPLES = [
     ["那唐僧", "睡不著", "正", "沙僧", "讲", "行者", "哄", "八戒", "久", "回之事"],
@@ -46,8 +46,10 @@ DEMO_HUFF_WORDS = [
     "和尚", "妖精", "金箍棒", "芭蕉扇", "牛魔王", "人参果", "火焰山", "红孩儿",
 ]
 
-CBOW_CFG = dict(epochs=25, lr=0.003, negatives=5, window=3, dim=128, batch_size=1024)
-SG_CFG = dict(epochs=12, lr=0.003, negatives=5, window=3, dim=128, batch_size=4096)
+# 预训练模型使用完整 Softmax（全词表交叉熵）训练，预测页输出的 Top5 是归一化后的真实概率。
+# 负采样只用于实时训练实验室与第 05 个实验的加速演示。
+CBOW_CFG = dict(epochs=30, lr=0.003, window=3, dim=128, batch_size=512)
+SG_CFG = dict(epochs=15, lr=0.003, window=3, dim=128, batch_size=1024)
 
 
 def step(title: str) -> None:
@@ -79,7 +81,7 @@ def make_corpus_stats() -> None:
 
 
 def train_static_models() -> None:
-    step("2/6 训练 CBOW / Skip-Gram")
+    step("2/6 训练 CBOW / Skip-Gram（完整 Softmax）")
     counts = corpus_store.counts
     vocab = [w for w, _ in sorted(((w, c) for w, c in counts.items() if c >= 10), key=lambda x: (-x[1], x[0]))]
     index = {w: i for i, w in enumerate(vocab)}
@@ -102,7 +104,7 @@ def train_static_models() -> None:
             if epoch == 1 or epoch % max(1, cfg["epochs"] // 5) == 0 or epoch == cfg["epochs"]:
                 print(f"  {name} epoch {epoch:02d}/{cfg['epochs']}  loss={loss:.5f}  ({time.time() - t0:.1f}s)", flush=True)
 
-        result = train_word2vec(
+        result = train_word2vec_softmax(
             algorithm=algorithm,
             id_seqs=id_seqs,
             vocab_size=V,
@@ -126,7 +128,7 @@ def train_static_models() -> None:
             "vocab_size": V,
             "dim": cfg["dim"],
             "window": cfg["window"],
-            "negatives": cfg["negatives"],
+            "objective": "完整 Softmax（全词表交叉熵）",
             "epochs": cfg["epochs"],
             "lr": cfg["lr"],
             "batch_size": cfg["batch_size"],
@@ -134,7 +136,7 @@ def train_static_models() -> None:
             "pairs_per_epoch": result["pairs"],
             "loss_history": result["loss_history"],
             "final_loss": result["loss_history"][-1],
-            "loss_note": "每个正样本对的平均损失：-(log σ(pos) + Σ log σ(-neg)) / (K+1)",
+            "loss_note": "每个训练位置上的全词表交叉熵（自然对数）",
             "trained_with": "PyTorch 手写实现（scripts/prepare_artifacts.py）",
             "device": result["device"],
         }
@@ -258,8 +260,13 @@ def build_bert_presets(skip_bert: bool) -> None:
     base = read_json(DATA_DIR / "bert_result.json")
     out_path = ARTIFACTS_DIR / "bert_presets.json"
     if skip_bert:
-        write_json(out_path, base)
-        print("  已跳过实时 BERT，使用原始 bert_result.json")
+        existing = read_json(out_path) if out_path.exists() else None
+        has_live = bool(existing and all(c.get("live_amb") and c.get("live_same") for c in existing.get("cases", [])))
+        if has_live:
+            print("  已跳过实时 BERT，保留现有含逐层曲线的预置结果")
+        else:
+            write_json(out_path, base)
+            print("  [warn] 已跳过实时 BERT，且没有现成的逐层结果，只能写入原始 bert_result.json")
         return
     try:
         from app.nlp.bert_service import bert_service

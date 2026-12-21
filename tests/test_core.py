@@ -112,6 +112,26 @@ def test_static_embeddings_and_predictions():
     assert len(sg.predict_sg("行者", top_k=5)["predictions"]) == 5
 
 
+def test_full_softmax_predictions_are_calibrated():
+    cbow, sg = registry.get("cbow"), registry.get("sg")
+    for model in (cbow, sg):
+        assert model.meta.get("objective", "").startswith("完整 Softmax")
+        assert "negatives" not in model.meta
+
+    # 之前用负采样权重直接做全词表 softmax，会出现“讲→讲 63%”的未校准结果；完整 Softmax 模型不应再出现
+    sg_jiang = sg.predict_sg("讲", top_k=5)
+    words = [p["word"] for p in sg_jiang["predictions"]]
+    assert "讲" not in words, "Skip-Gram 候选应排除中心词本身"
+    assert 0 < sum(p["prob"] for p in sg_jiang["predictions"]) <= 1.0
+    assert sg_jiang["predictions"][0]["prob"] < 0.5, "Top1 概率不应异常集中"
+
+    # 预置例句 3 中，以“沙僧”为中心、左右窗口 2 的 CBOW 上下文
+    res = cbow.predict_cbow(["闻言", "吩咐", "八戒", "保护"], top_k=5)
+    assert res["predictions"][0]["word"] == "沙僧"
+    assert res["predictions"][0]["prob"] > 0.2
+    assert 0 < sum(p["prob"] for p in res["predictions"]) <= 1.0
+
+
 def test_accel_cost_huffman_and_negative_demo():
     c = compute_cost(4183, 5)
     assert c["ops"] == {"naive": 4183, "huffman": 13, "negative": 6}

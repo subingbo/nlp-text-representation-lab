@@ -22,9 +22,9 @@ export function CbowLab() {
   useEffect(()=>{if(!visible || tab!=='predict')setPlaying(false)},[visible,tab])
   const [samples, setSamples] = useState<string[][]>(FALLBACK_SAMPLES)
   const [meta, setMeta] = useState<Meta | null>(null)
-  const [sampleIdx, setSampleIdx] = useState(0)
-  const [tokens, setTokens] = useState<string[]>(FALLBACK_SAMPLES[0])
-  const [center, setCenter] = useState(5)
+  const [sampleIdx, setSampleIdx] = useState(2)
+  const [tokens, setTokens] = useState<string[]>(FALLBACK_SAMPLES[2])
+  const [center, setCenter] = useState(3)
   const [w, setW] = useState(2)
   const [algorithm, setAlgorithm] = useState<'cbow' | 'sg'>('cbow')
   const [win, setWin] = useState<WindowResult | null>(null)
@@ -143,7 +143,8 @@ export function CbowLab() {
     setWin(null)
     setPred(null)
     setTokens(toks)
-    setCenter(Math.floor(toks.length / 2))
+    // 三个例句分别以 行者 / 师父 / 沙僧 为初始中心词，便于直接观察预测结果
+    setCenter([5, 6, 3][i] ?? Math.floor(toks.length / 2))
   }
 
   const submitNeighbor = (e: React.FormEvent) => {
@@ -273,25 +274,25 @@ export function CbowLab() {
               <b>Skip-Gram</b>：用中心词分别预测每个上下文词；样本数约为 CBOW 的 2w 倍，低频词能被训练得更充分，但更慢。
             </li>
             <li>
-              <b>预测展示</b>：训练时用负采样近似；这里用完整 softmax 展示 Top 5 概率，目的是让分布更直观。
+              <b>预测展示</b>：预置模型用完整 Softmax 训练，Top 5 是归一化后的真实概率；负采样是实验 05 的加速方法，也用于页面底部的实时训练。
             </li>
           </ul>
           <div className="model-card-mini">
-            <div className="model-card-title">预训练模型档案（真实训练）</div>
+            <div className="model-card-title">预训练模型档案（完整 Softmax 训练）</div>
             <div className="model-card-row">
               <b>CBOW</b>
               <span>
                 {cbowMeta
-                  ? `${cbowMeta.dim} 维 · 窗口 ${cbowMeta.window} · 负采样 ${cbowMeta.negatives} · ${cbowMeta.epochs} 轮 · 末轮损失 ${format3(cbowMeta.final_loss, 4)}`
-                  : '128 维 · 窗口 3 · 负采样 5 · 25 轮'}
+                  ? `${cbowMeta.dim} 维 · 窗口 ${cbowMeta.window} · 完整 Softmax · ${cbowMeta.epochs} 轮 · 末轮交叉熵 ${format3(cbowMeta.final_loss, 4)}`
+                  : '128 维 · 窗口 3 · 完整 Softmax · 30 轮'}
               </span>
             </div>
             <div className="model-card-row">
               <b>Skip-Gram</b>
               <span>
                 {sgMeta
-                  ? `${sgMeta.dim} 维 · 窗口 ${sgMeta.window} · 负采样 ${sgMeta.negatives} · ${sgMeta.epochs} 轮 · 末轮损失 ${format3(sgMeta.final_loss, 4)}`
-                  : '128 维 · 窗口 3 · 负采样 5 · 12 轮'}
+                  ? `${sgMeta.dim} 维 · 窗口 ${sgMeta.window} · 完整 Softmax · ${sgMeta.epochs} 轮 · 末轮交叉熵 ${format3(sgMeta.final_loss, 4)}`
+                  : '128 维 · 窗口 3 · 完整 Softmax · 15 轮'}
               </span>
             </div>
             <p>

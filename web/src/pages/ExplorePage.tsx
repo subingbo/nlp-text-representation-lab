@@ -600,10 +600,10 @@ export default function ExplorePage() {
                 <b>{cbowMeta?.dim ?? 128}</b> 维
               </span>
               <span>
-                窗口 <b>{cbowMeta?.window ?? 3}</b> · 负采样 <b>{cbowMeta?.negatives ?? 5}</b>
+                窗口 <b>{cbowMeta?.window ?? 3}</b> · 完整 Softmax
               </span>
               <span>
-                <b>{cbowMeta?.epochs ?? 25}</b> 轮 · 末轮损失 <b>{format3(cbowMeta?.final_loss ?? 0.1372, 4)}</b>
+                <b>{cbowMeta?.epochs ?? 30}</b> 轮 · 末轮交叉熵 <b>{format3(cbowMeta?.final_loss ?? 2.9074, 4)}</b>
               </span>
             </div>
           </div>
@@ -618,10 +618,10 @@ export default function ExplorePage() {
                 <b>{sgMeta?.dim ?? 128}</b> 维
               </span>
               <span>
-                窗口 <b>{sgMeta?.window ?? 3}</b> · 负采样 <b>{sgMeta?.negatives ?? 5}</b>
+                窗口 <b>{sgMeta?.window ?? 3}</b> · 完整 Softmax
               </span>
               <span>
-                <b>{sgMeta?.epochs ?? 12}</b> 轮 · 末轮损失 <b>{format3(sgMeta?.final_loss ?? 0.2938, 4)}</b>
+                <b>{sgMeta?.epochs ?? 15}</b> 轮 · 末轮交叉熵 <b>{format3(sgMeta?.final_loss ?? 6.0822, 4)}</b>
               </span>
             </div>
           </div>

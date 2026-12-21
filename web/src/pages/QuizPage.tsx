@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, Lightbulb, RotateCcw, XCircle } from 'lucide-react'
-import { useDocumentTitle } from '../hooks'
+
 
 interface QuizQuestion {
   id: string
@@ -155,7 +155,7 @@ function buildQuiz(): QuizQuestion[] {
 }
 
 export default function QuizPage() {
-  useDocumentTitle('随堂自测')
+
   const [round, setRound] = useState(0)
   const [quiz, setQuiz] = useState<QuizQuestion[]>(() => buildQuiz())
   const [index, setIndex] = useState(0)

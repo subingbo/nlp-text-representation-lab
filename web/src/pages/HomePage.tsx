@@ -1,10 +1,11 @@
+import { useChapterProgress } from '../hooks'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Check, ClipboardList } from 'lucide-react'
 import { apiGet, apiPost, errorMessage, formatInt } from '../api'
 import type { Meta, PreprocessResult, WindowResult } from '../types'
 import { CHAPTERS } from '../lib/chapters'
-import { useChapterProgress, useDocumentTitle } from '../hooks'
+
 import { ErrorNote, Loading } from '../components/ui'
 
 const PROBE_EXAMPLES = [
@@ -19,7 +20,6 @@ interface ProbeState {
 }
 
 export default function HomePage() {
-  useDocumentTitle('学习地图')
   const navigate = useNavigate()
   const { done } = useChapterProgress()
   const [meta, setMeta] = useState<Meta | null>(null)
@@ -97,8 +97,8 @@ export default function HomePage() {
           <div className="eyebrow">自然语言处理课程实验 · 文本表示</div>
           <h1 className="hero-title">输入一句话，看懂文本表示</h1>
           <p className="hero-lead">
-            按顺序查看一句话怎样变成词、怎样切出上下文窗口，以及 LSA、CBOW / Skip-Gram 和
-            BERT 分别会得到什么结果。所有计算由本地后端实时完成。
+            按顺序查看一句话怎样变成词、怎样切出上下文窗口，以及 LSA、CBOW / Skip-Gram 和 BERT
+            分别会得到什么结果。所有计算由本地后端实时完成。
           </p>
           <div className="hero-actions">
             <Link to="/labs/preprocess" className="btn btn-primary btn-lg">
@@ -183,7 +183,13 @@ export default function HomePage() {
                   {probe.win.items.map((item) => (
                     <span key={item.index} className={`tok tok-${item.role}`}>
                       {item.token}
-                      <em>{item.role === 'center' ? '中心' : item.role === 'context' ? `${item.distance > 0 ? '+' : ''}${item.distance}` : `${item.distance > 0 ? '+' : ''}${item.distance}`}</em>
+                      <em>
+                        {item.role === 'center'
+                          ? '中心'
+                          : item.role === 'context'
+                            ? `${item.distance > 0 ? '+' : ''}${item.distance}`
+                            : `${item.distance > 0 ? '+' : ''}${item.distance}`}
+                      </em>
                     </span>
                   ))}
                 </div>
@@ -205,8 +211,8 @@ export default function HomePage() {
                       ，过滤 <b>{probe.pre.stats.removed_tokens}</b> 个停用词/标点
                     </>
                   )}
-                  。以「<b>{probe.win.center_word}</b>」为中心时，窗口框入{' '}
-                  <b>{probe.win.context_count}</b> 个上下文词。
+                  。以「<b>{probe.win.center_word}</b>」为中心时，窗口框入 <b>{probe.win.context_count}</b>{' '}
+                  个上下文词。
                 </p>
               </>
             )}
@@ -238,7 +244,8 @@ export default function HomePage() {
             </span>
             {nextChapter ? (
               <Link to={`/labs/${nextChapter.id}`} className="text-link">
-                {progressCount > 0 ? `继续第 ${nextChapter.no} 个实验` : '从第 01 个实验开始'} <ArrowRight size={14} />
+                {progressCount > 0 ? `继续第 ${nextChapter.no} 个实验` : '从第 01 个实验开始'}{' '}
+                <ArrowRight size={14} />
               </Link>
             ) : (
               <span className="all-done">

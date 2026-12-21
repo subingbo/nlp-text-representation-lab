@@ -1,9 +1,19 @@
+import { useLocation } from 'react-router-dom'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeftRight, ArrowRight, Search } from 'lucide-react'
 import { apiGet, apiPost, errorMessage, format3, formatInt } from '../api'
 import type { Meta, Neighbor, SpaceData } from '../types'
-import { useDocumentTitle } from '../hooks'
-import { EChart, ErrorNote, ExportButton, Loading, Panel, Segmented, Tag, type EChartHandle } from '../components/ui'
+
+import {
+  EChart,
+  ErrorNote,
+  ExportButton,
+  Loading,
+  Panel,
+  Segmented,
+  Tag,
+  type EChartHandle,
+} from '../components/ui'
 import { COLORS, FONT_BODY, tooltipBase } from '../lib/theme'
 
 type ModelKey = 'cbow' | 'sg' | 'lsa'
@@ -39,7 +49,6 @@ const COMPARE_EXAMPLES: [string, string][] = [
 ]
 
 export default function ExplorePage() {
-  useDocumentTitle('向量探索')
   const [meta, setMeta] = useState<Meta | null>(null)
   const [model, setModel] = useState<ModelKey>('cbow')
   const [method, setMethod] = useState<MethodKey>('pca')
@@ -74,6 +83,17 @@ export default function ExplorePage() {
       .catch(() => undefined)
   }, [])
 
+  const location = useLocation()
+  useEffect(() => {
+    if (location.pathname !== '/explore') return
+    const word = new URLSearchParams(location.search).get('word')
+    if (word) {
+      setModel('cbow')
+      setSelectedWord(word)
+      setSearchWord(word)
+      setQueryNonce((n) => n + 1)
+    }
+  }, [location])
   // 二维地图数据
   const spaceKey = model === 'lsa' ? 'lsa' : `${model}-${method}`
   useEffect(() => {
@@ -86,7 +106,8 @@ export default function ExplorePage() {
       return
     }
     setSpaceLoading(true)
-    const url = model === 'lsa' ? '/explore/space?model=lsa&method=pca' : `/explore/space?model=${model}&method=${method}`
+    const url =
+      model === 'lsa' ? '/explore/space?model=lsa&method=pca' : `/explore/space?model=${model}&method=${method}`
     apiGet<SpaceData>(url)
       .then((res) => {
         if (seq !== spaceSeq.current) return
@@ -104,7 +125,7 @@ export default function ExplorePage() {
   // 切换空间时，如果当前选中的词不在新空间里，回到“行者”
   useEffect(() => {
     if (!space) return
-    if (space.words.includes(selectedWord)) return
+    if (model !== 'lsa' || space.words.includes(selectedWord)) return
     const fallback = space.words.includes('行者') ? '行者' : space.words[0]
     if (fallback) {
       setSelectedWord(fallback)
@@ -124,11 +145,13 @@ export default function ExplorePage() {
     setNeighborWord(word)
     let request: Promise<Neighbor[]>
     if (model === 'lsa') {
-      request = apiPost<{ results: Neighbor[] }>('/lsa/query', { query_type: 'term', query: word, k: 12 }).then((res) =>
-        res.results.map((r) => ({ word: r.word, score: r.score })),
+      request = apiPost<{ results: Neighbor[] }>('/lsa/query', { query_type: 'term', query: word, k: 12 }).then(
+        (res) => res.results.map((r) => ({ word: r.word, score: r.score })),
       )
     } else {
-      request = apiPost<{ neighbors: Neighbor[] }>('/embedding/neighbors', { model, word, top_k: 8 }).then((res) => res.neighbors)
+      request = apiPost<{ neighbors: Neighbor[] }>('/embedding/neighbors', { model, word, top_k: 8 }).then(
+        (res) => res.neighbors,
+      )
     }
     request
       .then((rows) => {
@@ -359,7 +382,11 @@ export default function ExplorePage() {
                 }}
               />
             )}
-            {spaceLoading && !space && <div className="map-loading"><Loading label="正在准备二维地图…" /></div>}
+            {spaceLoading && !space && (
+              <div className="map-loading">
+                <Loading label="正在准备二维地图…" />
+              </div>
+            )}
             {space && (
               <div className={spaceLoading ? 'is-refreshing' : ''}>
                 <EChart ref={mapChartRef} option={mapOption} height={480} onEvents={{ click: onMapClick }} />
@@ -403,7 +430,12 @@ export default function ExplorePage() {
             <div className="chip-row chip-row-tight">
               <span className="control-label">试试</span>
               {EXAMPLES[model].map((w) => (
-                <button key={w} type="button" className={`example-chip ${selectedWord === w ? 'on' : ''}`} onClick={() => selectWord(w)}>
+                <button
+                  key={w}
+                  type="button"
+                  className={`example-chip ${selectedWord === w ? 'on' : ''}`}
+                  onClick={() => selectWord(w)}
+                >
                   {w}
                 </button>
               ))}
@@ -418,7 +450,9 @@ export default function ExplorePage() {
                 {model === 'lsa' && <Tag tone="teal">k = 12</Tag>}
               </div>
               {!selectedOnMap && space && !neighborsError && (
-                <p className="inline-notice notice-soft">「{neighborWord}」不在当前二维地图展示的词里，但近邻仍然可以查询。</p>
+                <p className="inline-notice notice-soft">
+                  「{neighborWord}」不在当前二维地图展示的词里，但近邻仍然可以查询。
+                </p>
               )}
               {neighborsError && <ErrorNote message={neighborsError} />}
               {neighborsLoading && !neighbors.length && !neighborsError && <Loading label="正在计算近邻…" />}
@@ -428,7 +462,13 @@ export default function ExplorePage() {
               {neighbors.length > 0 && (
                 <div className={`side-neighbors ${neighborsLoading ? 'is-refreshing' : ''}`}>
                   {neighbors.map((n, i) => (
-                    <button key={n.word} type="button" className="side-neighbor" onClick={() => selectWord(n.word)} title="点击切换到这个词">
+                    <button
+                      key={n.word}
+                      type="button"
+                      className="side-neighbor"
+                      onClick={() => selectWord(n.word)}
+                      title="点击切换到这个词"
+                    >
                       <span className="side-neighbor-rank">{i + 1}</span>
                       <span className="side-neighbor-word">{n.word}</span>
                       <span className="side-neighbor-track">
@@ -547,65 +587,60 @@ export default function ExplorePage() {
         )}
       </Panel>
 
-      <Panel
-        title="模型信息"
-        hint="词表、维度与训练参数。"
-        collapsible
-        defaultOpen={false}
-      >
-      <div className="model-profiles">
-        <div className="model-profile">
-          <h3>CBOW</h3>
-          <p>上下文平均 → 预测中心词；训练快，对高频词更稳定。</p>
-          <div className="profile-facts">
-            <span>
-              <b>{formatInt(meta?.models?.cbow?.vocab_size ?? 4183)}</b> 词表
-            </span>
-            <span>
-              <b>{cbowMeta?.dim ?? 128}</b> 维
-            </span>
-            <span>
-              窗口 <b>{cbowMeta?.window ?? 3}</b> · 负采样 <b>{cbowMeta?.negatives ?? 5}</b>
-            </span>
-            <span>
-              <b>{cbowMeta?.epochs ?? 25}</b> 轮 · 末轮损失 <b>{format3(cbowMeta?.final_loss ?? 0.1372, 4)}</b>
-            </span>
+      <Panel title="模型信息" hint="词表、维度与训练参数。" collapsible defaultOpen={false}>
+        <div className="model-profiles">
+          <div className="model-profile">
+            <h3>CBOW</h3>
+            <p>上下文平均 → 预测中心词；训练快，对高频词更稳定。</p>
+            <div className="profile-facts">
+              <span>
+                <b>{formatInt(meta?.models?.cbow?.vocab_size ?? 4183)}</b> 词表
+              </span>
+              <span>
+                <b>{cbowMeta?.dim ?? 128}</b> 维
+              </span>
+              <span>
+                窗口 <b>{cbowMeta?.window ?? 3}</b> · 负采样 <b>{cbowMeta?.negatives ?? 5}</b>
+              </span>
+              <span>
+                <b>{cbowMeta?.epochs ?? 25}</b> 轮 · 末轮损失 <b>{format3(cbowMeta?.final_loss ?? 0.1372, 4)}</b>
+              </span>
+            </div>
+          </div>
+          <div className="model-profile">
+            <h3>Skip-Gram</h3>
+            <p>中心词 → 逐个预测上下文词；样本更多，低频词训练更充分。</p>
+            <div className="profile-facts">
+              <span>
+                <b>{formatInt(meta?.models?.sg?.vocab_size ?? 4183)}</b> 词表
+              </span>
+              <span>
+                <b>{sgMeta?.dim ?? 128}</b> 维
+              </span>
+              <span>
+                窗口 <b>{sgMeta?.window ?? 3}</b> · 负采样 <b>{sgMeta?.negatives ?? 5}</b>
+              </span>
+              <span>
+                <b>{sgMeta?.epochs ?? 12}</b> 轮 · 末轮损失 <b>{format3(sgMeta?.final_loss ?? 0.2938, 4)}</b>
+              </span>
+            </div>
+          </div>
+          <div className="model-profile">
+            <h3>LSA</h3>
+            <p>词-文档 TF-IDF 矩阵做 SVD 分解，取潜在语义坐标；一个词仍只有一个固定向量。</p>
+            <div className="profile-facts">
+              <span>
+                <b>{lsaInfo?.n_terms ?? 100}</b> 词 × <b>{lsaInfo?.n_docs ?? 80}</b> 文档
+              </span>
+              <span>TF-IDF + SVD</span>
+              <span>地图取前 2 个潜在维度</span>
+            </div>
+          </div>
+          <div className="model-profile model-profile-note">
+            <h3>BERT（动态向量）</h3>
+            <p>向量随整句上下文变化，同一个词在不同句子里不同；在实验 06 中比较句子。</p>
           </div>
         </div>
-        <div className="model-profile">
-          <h3>Skip-Gram</h3>
-          <p>中心词 → 逐个预测上下文词；样本更多，低频词训练更充分。</p>
-          <div className="profile-facts">
-            <span>
-              <b>{formatInt(meta?.models?.sg?.vocab_size ?? 4183)}</b> 词表
-            </span>
-            <span>
-              <b>{sgMeta?.dim ?? 128}</b> 维
-            </span>
-            <span>
-              窗口 <b>{sgMeta?.window ?? 3}</b> · 负采样 <b>{sgMeta?.negatives ?? 5}</b>
-            </span>
-            <span>
-              <b>{sgMeta?.epochs ?? 12}</b> 轮 · 末轮损失 <b>{format3(sgMeta?.final_loss ?? 0.2938, 4)}</b>
-            </span>
-          </div>
-        </div>
-        <div className="model-profile">
-          <h3>LSA</h3>
-          <p>词-文档 TF-IDF 矩阵做 SVD 分解，取潜在语义坐标；一个词仍只有一个固定向量。</p>
-          <div className="profile-facts">
-            <span>
-              <b>{lsaInfo?.n_terms ?? 100}</b> 词 × <b>{lsaInfo?.n_docs ?? 80}</b> 文档
-            </span>
-            <span>TF-IDF + SVD</span>
-            <span>地图取前 2 个潜在维度</span>
-          </div>
-        </div>
-        <div className="model-profile model-profile-note">
-          <h3>BERT（动态向量）</h3>
-          <p>向量随整句上下文变化，同一个词在不同句子里不同；在实验 06 中比较句子。</p>
-        </div>
-      </div>
       </Panel>
     </div>
   )

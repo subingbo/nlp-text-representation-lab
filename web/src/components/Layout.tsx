@@ -1,47 +1,16 @@
-import { useEffect } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
+import { ProgressContext, useProgressState } from '../hooks'
+import { useEffect, useState } from 'react'
+import { useLocation, Navigate } from 'react-router-dom'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { Navigation, Toolbar, titles } from './Navigation'
+import { ToolContext } from './Workspace'
 import { useDemo } from '../context/DemoContext'
-
-function Header() {
-  const { active, startDemo } = useDemo()
-  const location = useLocation()
-
-  return (
-    <header className="site-header">
-      <div className="site-header-inner">
-        <Link to="/" className="brand" aria-label="文本表示实验台 首页">
-          <span className="brand-badge" aria-hidden="true">
-            词
-          </span>
-          <span className="brand-text">
-            <span className="brand-name">文本表示实验台</span>
-            <span className="brand-sub">NLP 课程实验</span>
-          </span>
-        </Link>
-
-        <nav className="site-nav" aria-label="主导航">
-          <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>
-            学习地图
-          </NavLink>
-          <NavLink to="/labs/preprocess" className={({ isActive }) => (isActive || location.pathname.startsWith('/labs') ? 'active' : '')}>
-            互动课堂
-          </NavLink>
-          <NavLink to="/explore" className={({ isActive }) => (isActive ? 'active' : '')}>
-            向量探索
-          </NavLink>
-          <NavLink to="/quiz" className={({ isActive }) => (isActive ? 'active' : '')}>
-            随堂自测
-          </NavLink>
-        </nav>
-
-        <button type="button" className={`btn btn-demo ${active ? 'is-active' : ''}`} onClick={startDemo}>
-          <Play size={15} fill="currentColor" /> 演示模式
-        </button>
-      </div>
-    </header>
-  )
-}
+import { TrainingProvider } from '../context/Training'
+import HomePage from '../pages/HomePage'
+import QuizPage from '../pages/QuizPage'
+import ExplorePage from '../pages/ExplorePage'
+import LabsPage from '../pages/LabsPage'
+import { HistoryPage, Word2Vec } from '../pages/Word2Vec'
 
 function DemoDock() {
   const { active, index, step, total, next, prev, go, stopDemo } = useDemo()
@@ -89,21 +58,98 @@ function DemoDock() {
   )
 }
 
+function Page({ path }: { path: string }) {
+  if (path === '/labs/cbow') return <Word2Vec />
+  if (path === '/history') return <HistoryPage />
+  if (path.startsWith('/labs/')) return <LabsPage chapter={path.slice(6)} />
+  return (
+    <div className="legacy resource-page">
+      {path === '/map' ? <HomePage /> : path === '/quiz' ? <QuizPage /> : <ExplorePage />}
+    </div>
+  )
+}
+
+// 仅在首次访问时挂载工具，保持独立的草稿、查询结果。
+function ToolSlot({ path, visible, dismiss }: { path: string; visible: boolean; dismiss: () => void }) {
+  const [mounted, mount] = useState(visible)
+  useEffect(() => {
+    if (visible) mount(true)
+  }, [visible])
+  if (!mounted && !visible) return null
+  return (
+    <ToolContext.Provider value={{ path, visible, dismiss }}>
+      <div hidden={!visible}>
+        <Page path={path} />
+      </div>
+    </ToolContext.Provider>
+  )
+}
+
 export function Layout() {
   const location = useLocation()
+  const progress = useProgressState()
+  const path = location.pathname.replace(/\/$/, '') || '/'
   const { active } = useDemo()
-
+  const [compact, setCompact] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
+  const [drawer, open] = useState('')
+  const dismiss = () => open('')
+  function toggle(key: 'nav' | 'settings') {
+    if (matchMedia(key === 'nav' ? '(max-width:1000px)' : '(max-width:820px)').matches)
+      open(drawer === key ? '' : key)
+    else if (key === 'nav') setCompact(!compact)
+    else setCollapsed(!collapsed)
+  }
   useEffect(() => {
-    if (!active) window.scrollTo(0, 0)
-  }, [location.pathname, active])
-
+    const close = () => open('')
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close()
+    }
+    const narrow = matchMedia('(max-width:820px)')
+    const small = matchMedia('(max-width:1000px)')
+    narrow.addEventListener('change', close)
+    small.addEventListener('change', close)
+    window.addEventListener('keydown', key)
+    return () => {
+      narrow.removeEventListener('change', close)
+      small.removeEventListener('change', close)
+      window.removeEventListener('keydown', key)
+    }
+  }, [])
+  useEffect(() => {
+    open('')
+    document.title = (titles[path] || '实验工作台') + ' · 词间 NLP Lab'
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [location.key, path])
+  if (!Object.prototype.hasOwnProperty.call(titles, path))
+    return <Navigate replace to={path === '/labs' ? '/labs/preprocess' : '/labs/cbow'} />
+  const classes = [
+    compact ? 'compact' : '',
+    collapsed ? 'collapse' : '',
+    drawer ? drawer + 'open' : '',
+    active ? 'demo-active' : '',
+  ].join(' ')
   return (
-    <div className="site">
-      <Header />
-      <main className="page">
-        <Outlet />
-      </main>
-      <DemoDock />
-    </div>
+    <ProgressContext.Provider value={progress}>
+      <TrainingProvider>
+        <div className={classes}>
+          <div id="app">
+            <Navigation path={path} dismiss={dismiss} />
+            <main>
+              <Toolbar
+                path={path}
+                toggle={toggle}
+                collapsed={matchMedia('(max-width:820px)').matches ? drawer !== 'settings' : collapsed}
+              />
+              {Object.keys(titles).map((key) => (
+                <ToolSlot key={key} path={key} visible={key === path} dismiss={dismiss} />
+              ))}
+            </main>
+          </div>
+          {drawer && <div id="scrim" onClick={dismiss} />}
+          <DemoDock />
+        </div>
+      </TrainingProvider>
+    </ProgressContext.Provider>
   )
 }

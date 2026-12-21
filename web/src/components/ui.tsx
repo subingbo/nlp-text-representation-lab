@@ -34,25 +34,33 @@ export const EChart = forwardRef<EChartHandle, EChartProps>(function EChart(
   const clickRef = useRef<((params: any) => void) | undefined>(undefined)
   clickRef.current = onEvents?.click
 
+  // 后台任务可以在工具隐藏时完成，等容器可见后再初始化图表。
+  const pending = useRef(option)
   useEffect(() => {
-    if (!elRef.current) return
-    const chart = echarts.init(elRef.current, undefined, { renderer: 'canvas' })
-    chartRef.current = chart
-    chart.on('click', (params: any) => clickRef.current?.(params))
-    const ro = new ResizeObserver(() => {
-      chart.resize()
+    const element = elRef.current
+    if (!element) return
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry.contentRect.width || !entry.contentRect.height) return
+      if (chartRef.current) {
+        chartRef.current.resize()
+        return
+      }
+      const chart = echarts.init(element, undefined, { renderer: 'canvas' })
+      chartRef.current = chart
+      chart.on('click', (params: any) => clickRef.current?.(params))
+      chart.setOption(pending.current, { notMerge: true })
     })
-    ro.observe(elRef.current)
+    observer.observe(element)
     return () => {
-      ro.disconnect()
-      chart.dispose()
+      observer.disconnect()
+      chartRef.current?.dispose()
       chartRef.current = null
     }
   }, [])
 
   useEffect(() => {
-    if (!chartRef.current) return
-    chartRef.current.setOption(option, { notMerge: true })
+    pending.current = option
+    chartRef.current?.setOption(option, { notMerge: true })
   }, [option])
 
   useImperativeHandle(
@@ -215,17 +223,16 @@ export function SideNote({
   footer?: ReactNode
 }) {
   return (
-    <details className="side-note">
-      <summary className="side-note-summary">
+    <section className="side-note">
+      <h3 className="side-note-heading">
         <span className="side-note-label">原理说明</span>
         <span className="side-note-title">{title}</span>
-        <ChevronDown size={16} className="side-note-chev" />
-      </summary>
+      </h3>
       <div className="side-note-content">
         <div className="side-note-body">{children}</div>
         {footer && <div className="side-note-footer">{footer}</div>}
       </div>
-    </details>
+    </section>
   )
 }
 

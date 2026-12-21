@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { createContext, useContext, useCallback, useEffect, useState } from 'react'
 
 export function usePersistentState<T>(key: string, initial: T): [T, React.Dispatch<React.SetStateAction<T>>] {
   const [value, setValue] = useState<T>(() => {
@@ -22,7 +22,7 @@ export function usePersistentState<T>(key: string, initial: T): [T, React.Dispat
 
 export const PROGRESS_KEY = 'cijian_progress_v1'
 
-export function useChapterProgress() {
+export function useProgressState() {
   const [done, setDone] = usePersistentState<string[]>(PROGRESS_KEY, [])
   const toggle = useCallback(
     (id: string) => {
@@ -33,6 +33,13 @@ export function useChapterProgress() {
   return { done, toggle }
 }
 
+export const ProgressContext = createContext<ReturnType<typeof useProgressState> | null>(null)
+export function useChapterProgress() {
+  const value = useContext(ProgressContext)
+  if (!value) throw new Error('Missing ProgressContext')
+  return value
+}
+
 export function useDebouncedValue<T>(value: T, delay = 220): T {
   const [debounced, setDebounced] = useState(value)
   useEffect(() => {
@@ -40,13 +47,4 @@ export function useDebouncedValue<T>(value: T, delay = 220): T {
     return () => window.clearTimeout(t)
   }, [value, delay])
   return debounced
-}
-
-export function useDocumentTitle(title: string) {
-  useEffect(() => {
-    document.title = `${title} · 文本表示实验台`
-    return () => {
-      document.title = '文本表示实验台 · NLP 课程实验'
-    }
-  }, [title])
 }

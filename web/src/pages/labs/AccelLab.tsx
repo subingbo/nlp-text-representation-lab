@@ -1,9 +1,20 @@
+import { Range } from '../../components/Workspace'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Calculator, Dices, GitBranch, RefreshCw, Sigma } from 'lucide-react'
 import { apiGet, apiPost, errorMessage, format3, formatInt } from '../../api'
 import type { Meta } from '../../types'
 import { LabColumns } from '../../components/LabColumns'
-import { EChart, ErrorNote, ExportButton, Formula, Loading, Panel, Segmented, SideNote, type EChartHandle } from '../../components/ui'
+import {
+  EChart,
+  ErrorNote,
+  ExportButton,
+  Formula,
+  Loading,
+  Panel,
+  Segmented,
+  SideNote,
+  type EChartHandle,
+} from '../../components/ui'
 import { useDebouncedValue } from '../../hooks'
 import { COLORS, FONT_BODY, FONT_NUM, tooltipBase } from '../../lib/theme'
 
@@ -216,7 +227,14 @@ function HuffmanTree({ data, onPick }: { data: HuffData; onPick: (word: string) 
               >
                 {n.word}
               </text>
-              <text x={n.x} y={n.y + 26} textAnchor="middle" fontSize="9.5" fontFamily={FONT_NUM} fill={COLORS.muted}>
+              <text
+                x={n.x}
+                y={n.y + 26}
+                textAnchor="middle"
+                fontSize="9.5"
+                fontFamily={FONT_NUM}
+                fill={COLORS.muted}
+              >
                 {n.freq}
               </text>
             </g>
@@ -503,28 +521,48 @@ export function AccelLab() {
 
   return (
     <LabColumns
+      controls={
+        <>
+          <Range title="词表大小" min={1000} max={50000} value={V} change={setV} />
+          <Range title="负样本数量" min={1} max={15} value={K} change={setK} />
+        </>
+      }
+      reset={() => {
+        setV(4183)
+        setK(5)
+      }}
       notes={
         <SideNote
           eyebrow="原理说明"
           title="负采样与层次 Softmax"
-          footer={<span>注意区分：演示树只取 16 个词现场建树，用于看清结构；全词表统计才是 4,183 个词完整 Huffman 树的真实数值。</span>}
+          footer={
+            <span>
+              注意区分：演示树只取 16 个词现场建树，用于看清结构；全词表统计才是 4,183 个词完整 Huffman
+              树的真实数值。
+            </span>
+          }
         >
           <p>
-            朴素 Softmax 每处理一个训练样本，都要为词表里所有 V 个词算分数并归一化，复杂度是 <b>O(V)</b>。词表一大，这一步就成了瓶颈。
+            朴素 Softmax 每处理一个训练样本，都要为词表里所有 V 个词算分数并归一化，复杂度是 <b>O(V)</b>
+            。词表一大，这一步就成了瓶颈。
           </p>
           <Formula label="朴素 Softmax">P(w | c) = exp(s_w) / Σⱼ exp(sⱼ)　→　O(V)</Formula>
           <ul className="note-list">
             <li>
-              <b>层次 Softmax</b>：把所有词摆到一棵 Huffman 树的叶子上，每个词对应一条从根到叶的 0/1 路径。预测一个词只需沿路径做二分类，计算量降为路径长度 <b>O(log V)</b>。高频词靠近根，路径更短。
+              <b>层次 Softmax</b>：把所有词摆到一棵 Huffman 树的叶子上，每个词对应一条从根到叶的 0/1
+              路径。预测一个词只需沿路径做二分类，计算量降为路径长度 <b>O(log V)</b>。高频词靠近根，路径更短。
             </li>
             <li>
-              <b>负采样</b>：不计算整个词表，只判断“正样本（真实上下文词）”和随机抽来的 K 个“负样本（噪声词）”，共 <b>K+1</b> 次二分类。优化目标：<span className="mono">log σ(v·w_pos) + Σ log σ(−v·w_neg)</span>。
+              <b>负采样</b>：不计算整个词表，只判断“正样本（真实上下文词）”和随机抽来的 K 个“负样本（噪声词）”，共{' '}
+              <b>K+1</b> 次二分类。优化目标：<span className="mono">log σ(v·w_pos) + Σ log σ(−v·w_neg)</span>。
             </li>
             <li>
-              <b>0.75 次方</b>：负样本按 P(w) ∝ f(w)<sup>0.75</sup> 抽。比原始词频更平滑——压低“行者”这类超高频词，抬高低频词被抽到的机会。
+              <b>0.75 次方</b>：负样本按 P(w) ∝ f(w)<sup>0.75</sup>{' '}
+              抽。比原始词频更平滑——压低“行者”这类超高频词，抬高低频词被抽到的机会。
             </li>
             <li>
-              <b>代价</b>：两者都是对训练目标的近似，换来的是训练速度；层次 Softmax 的路径长度还取决于词的频率和树的形状。
+              <b>代价</b>：两者都是对训练目标的近似，换来的是训练速度；层次 Softmax
+              的路径长度还取决于词的频率和树的形状。
             </li>
           </ul>
         </SideNote>
@@ -535,51 +573,6 @@ export function AccelLab() {
         title="三种方法的计算量对比"
         hint="拖动 V 和 K，比较每个训练样本的计算次数。柱形按线性比例绘制，后两根会短到几乎看不见。"
       >
-        <div className="accel-sliders">
-          <div className="slider-block">
-            <div className="param-head">
-              <label htmlFor="accel-v">词表大小 V</label>
-              <b>{formatInt(V)}</b>
-            </div>
-            <input
-              id="accel-v"
-              type="range"
-              min={1000}
-              max={50000}
-              step={1}
-              value={V}
-              onChange={(e) => setV(Number(e.target.value))}
-              style={{ ['--fill' as any]: `${((V - 1000) / 49000) * 100}%` }}
-            />
-            <div className="range-ticks range-ticks-spread">
-              <span>1,000</span>
-              <span>25,000</span>
-              <span>50,000</span>
-            </div>
-          </div>
-          <div className="slider-block">
-            <div className="param-head">
-              <label htmlFor="accel-k">负样本个数 K</label>
-              <b>{K}</b>
-            </div>
-            <input
-              id="accel-k"
-              type="range"
-              min={1}
-              max={15}
-              step={1}
-              value={K}
-              onChange={(e) => setK(Number(e.target.value))}
-              style={{ ['--fill' as any]: `${((K - 1) / 14) * 100}%` }}
-            />
-            <div className="range-ticks range-ticks-spread">
-              <span>1</span>
-              <span>8</span>
-              <span>15</span>
-            </div>
-          </div>
-        </div>
-
         {costError && <ErrorNote message={costError} />}
         {!cost && costLoading && <Loading label="正在计算…" />}
         {cost && (
@@ -601,7 +594,10 @@ export function AccelLab() {
                   <span>走一条 Huffman 路径（平衡树参考）</span>
                 </div>
                 <div className="cost-track">
-                  <i className="cost-fill cost-huff" style={{ width: `${Math.max(0.8, (cost.ops.huffman / cost.ops.naive) * 100)}%` }} />
+                  <i
+                    className="cost-fill cost-huff"
+                    style={{ width: `${Math.max(0.8, (cost.ops.huffman / cost.ops.naive) * 100)}%` }}
+                  />
                 </div>
                 <div className="cost-num">{formatInt(cost.ops.huffman)}</div>
               </div>
@@ -611,7 +607,10 @@ export function AccelLab() {
                   <span>1 个正样本 + {cost.K} 个负样本的二分类</span>
                 </div>
                 <div className="cost-track">
-                  <i className="cost-fill cost-neg" style={{ width: `${Math.max(0.8, (cost.ops.negative / cost.ops.naive) * 100)}%` }} />
+                  <i
+                    className="cost-fill cost-neg"
+                    style={{ width: `${Math.max(0.8, (cost.ops.negative / cost.ops.naive) * 100)}%` }}
+                  />
                 </div>
                 <div className="cost-num">{formatInt(cost.ops.negative)}</div>
               </div>
@@ -620,16 +619,12 @@ export function AccelLab() {
             <div className="speedup-row">
               <div className="speedup-card">
                 <em>层次 Softmax 计算量约降到</em>
-                <b>
-                  1 / {format3(cost.speedup.huffman, 1)}
-                </b>
+                <b>1 / {format3(cost.speedup.huffman, 1)}</b>
                 <span>约 {format3(cost.speedup.huffman, 0)} 倍更少</span>
               </div>
               <div className="speedup-card speedup-accent">
                 <em>负采样计算量约降到</em>
-                <b>
-                  1 / {format3(cost.speedup.negative, 1)}
-                </b>
+                <b>1 / {format3(cost.speedup.negative, 1)}</b>
                 <span>约 {format3(cost.speedup.negative, 0)} 倍更少</span>
               </div>
               <p className="cost-conclusion">{cost.conclusion}</p>
@@ -665,7 +660,11 @@ export function AccelLab() {
                 <span>取出现次数最多的 16 个实词建树；标点和停用词会被过滤。</span>
               </div>
               <div className="custom-box-actions">
-                <button type="button" className="btn btn-quiet btn-sm" onClick={() => setCustomCorpus(CUSTOM_HUFF_EXAMPLE)}>
+                <button
+                  type="button"
+                  className="btn btn-quiet btn-sm"
+                  onClick={() => setCustomCorpus(CUSTOM_HUFF_EXAMPLE)}
+                >
                   <RefreshCw size={14} /> 填入示例
                 </button>
                 <button
@@ -738,11 +737,14 @@ export function AccelLab() {
                   </div>
                   <div>
                     <em>{full ? '全词表真实编码长度' : '树高 / 最大编码'}</em>
-                    <b>{full ? (selectedFull ? `${selectedFull.depth} 步` : '—') : `${huff.max_depth} 步（最大）`}</b>
+                    <b>
+                      {full ? (selectedFull ? `${selectedFull.depth} 步` : '—') : `${huff.max_depth} 步（最大）`}
+                    </b>
                   </div>
                 </div>
                 <p className="huff-path-text">
-                  从根出发，{huff.selected_code.split('').join(' → ')}，共做 <b>{huff.selected_depth}</b> 次二分类就到达「{huff.selected}」。
+                  从根出发，{huff.selected_code.split('').join(' → ')}，共做 <b>{huff.selected_depth}</b>{' '}
+                  次二分类就到达「{huff.selected}」。
                   {huff.codes && Object.values(huff.codes).some((c) => c.depth > huff.selected_depth) && (
                     <> 每片叶子深度不同：编码越长，走的路越多。</>
                   )}
@@ -772,8 +774,9 @@ export function AccelLab() {
                       </div>
                     </div>
                     <p className="panel-footnote">
-                      真实词频很偏斜（“行者”出现 4,046 次，很多词只出现 10 次），所以 4,183 个词的 Huffman 树平均路径是{' '}
-                      <b>{full.avg_depth.toFixed(2)}</b>，而不是简单的 ⌈log₂V⌉ = {Math.ceil(full.log2_v)}；上方的“计算量对比”使用平衡树参考值做统一估算。
+                      真实词频很偏斜（“行者”出现 4,046 次，很多词只出现 10 次），所以 4,183 个词的 Huffman
+                      树平均路径是 <b>{full.avg_depth.toFixed(2)}</b>，而不是简单的 ⌈log₂V⌉ ={' '}
+                      {Math.ceil(full.log2_v)}；上方的“计算量对比”使用平衡树参考值做统一估算。
                     </p>
                   </>
                 ) : (
@@ -808,10 +811,7 @@ export function AccelLab() {
       </Panel>
 
       {/* ------------------------------------------------ 负采样计算 */}
-      <Panel
-        title="负采样损失计算"
-        hint="正样本和负样本得分由预训练权重直接计算；点“换一组负样本”可以重新抽样。"
-      >
+      <Panel title="负采样损失计算" hint="正样本和负样本得分由预训练权重直接计算；点“换一组负样本”可以重新抽样。">
         <div className="neg-form">
           <div className="config-block">
             <span className="control-label">模型</span>
@@ -900,7 +900,8 @@ export function AccelLab() {
               <div className="neg-ctx-summary">
                 {neg.model === 'sg' ? (
                   <span>
-                    中心词 <b className="text-amber">{neg.center}</b> · 正样本 <b className="text-teal">{neg.positive.word}</b>
+                    中心词 <b className="text-amber">{neg.center}</b> · 正样本{' '}
+                    <b className="text-teal">{neg.positive.word}</b>
                   </span>
                 ) : (
                   <span>
@@ -984,8 +985,8 @@ export function AccelLab() {
         >
           <EChart ref={negChartRef} option={nsOption} height={Math.max(260, nsTable.length * 30 + 60)} />
           <p className="panel-footnote">
-            采样概率：P(w) ∝ f(w)<sup>0.75</sup>。指数小于 1 会压缩高频词的优势：比如“行者”的原始词频占比远高于它的 0.75
-            次方占比；而低频词被抽为负样本的机会相对上升，既不会全被高频词占满，也不至于让低频词几乎抽不到。
+            采样概率：P(w) ∝ f(w)<sup>0.75</sup>。指数小于 1 会压缩高频词的优势：比如“行者”的原始词频占比远高于它的
+            0.75 次方占比；而低频词被抽为负样本的机会相对上升，既不会全被高频词占满，也不至于让低频词几乎抽不到。
           </p>
         </Panel>
       )}

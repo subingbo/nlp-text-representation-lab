@@ -18,7 +18,7 @@ export interface DemoStep {
 
 export const DEMO_STEPS: DemoStep[] = [
   {
-    path: '/',
+    path: '/map',
     title: '开始：6 个实验的顺序',
     cue: '文本表示按“分词 → 窗口 → LSA → CBOW/Skip-Gram → 训练加速 → BERT”展开。可以先在首页输入一句话试一下，再按顺序进入实验。',
   },
@@ -30,7 +30,7 @@ export const DEMO_STEPS: DemoStep[] = [
   {
     path: '/labs/window',
     title: '实验 2：滑动窗口',
-    cue: '点句子里的词设为中心词，拖动 w；黄色是中心词，绿色是窗口内上下文。下方对比同一窗口下 CBOW 和 Skip-Gram 的样本。',
+    cue: '点句子里的词设为中心词，拖动 w；黄色是中心词，蓝色是窗口内上下文。下方对比同一窗口下 CBOW 和 Skip-Gram 的样本。',
   },
   {
     path: '/labs/lsa',
@@ -40,7 +40,7 @@ export const DEMO_STEPS: DemoStep[] = [
   {
     path: '/labs/cbow',
     title: '实验 4：CBOW 与 Skip-Gram',
-    cue: '点例句里的词切换中心词，右上角切换 CBOW / Skip-Gram 查看不同预测；还可以查询词向量近邻，并在页面底部训练一个小模型。',
+    cue: '在预测与查询中切换算法，或从参数面板启动训练。切换工具后可从顶部进度返回。',
   },
   {
     path: '/labs/accel',

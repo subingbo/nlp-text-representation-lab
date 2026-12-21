@@ -5,7 +5,8 @@ import type { Meta, Neighbor, PredictResult, WindowResult } from '../../types'
 import { LabColumns } from '../../components/LabColumns'
 import { EChart, ErrorNote, ExportButton, Formula, Loading, Panel, Segmented, SideNote, Tag, type EChartHandle } from '../../components/ui'
 import { COLORS, FONT_BODY, FONT_NUM, tooltipBase } from '../../lib/theme'
-import { CbowTrainPanel } from './CbowTrainPanel'
+import {useTool} from '../../components/Workspace'
+import {useTraining} from '../../context/Training'
 
 const FALLBACK_SAMPLES: string[][] = [
   ['那唐僧', '睡不著', '正', '沙僧', '讲', '行者', '哄', '八戒', '久', '回之事'],
@@ -16,6 +17,9 @@ const FALLBACK_SAMPLES: string[][] = [
 const NEIGHBOR_EXAMPLES = ['行者', '八戒', '师父', '金箍棒', '菩萨', '沙僧']
 
 export function CbowLab() {
+  const {visible}=useTool()
+  const {tab}=useTraining()
+  useEffect(()=>{if(!visible || tab!=='predict')setPlaying(false)},[visible,tab])
   const [samples, setSamples] = useState<string[][]>(FALLBACK_SAMPLES)
   const [meta, setMeta] = useState<Meta | null>(null)
   const [sampleIdx, setSampleIdx] = useState(0)
@@ -183,7 +187,7 @@ export function CbowLab() {
           barWidth: 16,
           data: rows.map((r) => r.prob),
           showBackground: true,
-          backgroundStyle: { color: '#E7EDE8', borderRadius: 8 },
+          backgroundStyle: { color: '#ebeff6', borderRadius: 8 },
           itemStyle: { color, borderRadius: [0, 8, 8, 0] },
           label: {
             show: true,
@@ -228,7 +232,7 @@ export function CbowLab() {
           barWidth: 14,
           data: rows.map((r) => r.score),
           showBackground: true,
-          backgroundStyle: { color: '#E7EDE8', borderRadius: 7 },
+          backgroundStyle: { color: '#ebeff6', borderRadius: 7 },
           itemStyle: { color: nbModel === 'cbow' ? COLORS.teal : COLORS.amber, borderRadius: [0, 7, 7, 0] },
           label: {
             show: true,
@@ -563,7 +567,7 @@ export function CbowLab() {
         )}
       </Panel>
 
-      <CbowTrainPanel />
+
     </LabColumns>
   )
 }

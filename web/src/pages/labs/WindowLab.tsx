@@ -1,9 +1,21 @@
+import { useLocation } from 'react-router-dom'
+import { Range, useTool } from '../../components/Workspace'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Pause, Play, RotateCcw, ScanLine } from 'lucide-react'
 import { apiGet, apiPost, errorMessage } from '../../api'
 import type { Meta, PreprocessResult, WindowResult } from '../../types'
 import { LabColumns } from '../../components/LabColumns'
-import { EChart, ErrorNote, ExportButton, Formula, Loading, Panel, SideNote, Tag, type EChartHandle } from '../../components/ui'
+import {
+  EChart,
+  ErrorNote,
+  ExportButton,
+  Formula,
+  Loading,
+  Panel,
+  SideNote,
+  Tag,
+  type EChartHandle,
+} from '../../components/ui'
 import { COLORS, FONT_BODY, FONT_NUM, tooltipBase } from '../../lib/theme'
 
 const FALLBACK_SAMPLES: string[][] = [
@@ -59,6 +71,12 @@ export function WindowLab() {
       })
   }, [tokens, center, w, reloadKey])
 
+  const { visible } = useTool()
+  const location = useLocation()
+  const lastSentence = useRef('')
+  useEffect(() => {
+    if (!visible) setPlaying(false)
+  }, [visible])
   // 自动播放
   useEffect(() => {
     if (!playing || tokens.length === 0) return
@@ -80,7 +98,7 @@ export function WindowLab() {
     setCenter(Math.floor(toks.length / 2))
   }
 
-  const useCustomText = useCallback(async (text: string) => {
+  const applyText = useCallback(async (text: string, keepStop = false, keepPunct = false) => {
     const clean = text.trim()
     if (!clean) {
       setInputError('先输入一句话，比如：行者抡起金箍棒，八戒在旁大声喝彩。')
@@ -92,8 +110,8 @@ export function WindowLab() {
     try {
       const pre = await apiPost<PreprocessResult>('/preprocess', {
         text: clean,
-        keep_stopwords: false,
-        keep_punct: false,
+        keep_stopwords: keepStop,
+        keep_punct: keepPunct,
       })
       if (!pre.tokens.length) {
         setInputError('这句话过滤掉停用词和标点后没有剩下实词，换一句试试。')
@@ -119,19 +137,15 @@ export function WindowLab() {
     }
   }, [])
 
-  // 从首页带过来的句子
   useEffect(() => {
-    try {
-      const incoming = sessionStorage.getItem('cijian_work_sentence')
-      if (incoming) {
-        sessionStorage.removeItem('cijian_work_sentence')
-        setCustomText(incoming)
-        useCustomText(incoming)
-      }
-    } catch {
-      /* ignore */
+    if (!visible || lastSentence.current === location.key) return
+    const incoming = location.state?.sentence
+    if (typeof incoming === 'string' && incoming.trim()) {
+      lastSentence.current = location.key
+      setCustomText(incoming)
+      applyText(incoming, location.state.keepStop, location.state.keepPunct)
     }
-  }, [useCustomText])
+  }, [applyText, location, visible])
 
   const countsOption = useMemo(() => {
     const c = result?.counts ?? { cbow: 0, sg: 0 }
@@ -166,7 +180,7 @@ export function WindowLab() {
             { value: c.sg, itemStyle: { color: COLORS.amber, borderRadius: [0, 7, 7, 0] } },
           ],
           showBackground: true,
-          backgroundStyle: { color: '#E7EDE8', borderRadius: 7 },
+          backgroundStyle: { color: '#ebeff6', borderRadius: 7 },
           label: {
             show: true,
             position: 'right',
@@ -185,6 +199,22 @@ export function WindowLab() {
 
   return (
     <LabColumns
+      controls={
+        <Range
+          title="窗口大小"
+          min={1}
+          max={6}
+          value={w}
+          change={(v) => {
+            setW(v)
+            setPlaying(false)
+          }}
+        />
+      }
+      reset={() => {
+        setW(2)
+        setPlaying(false)
+      }}
       notes={
         <SideNote
           eyebrow="原理说明"
@@ -206,7 +236,8 @@ export function WindowLab() {
               <b>CBOW</b>：一组上下文 → 平均 → 预测中心词；每个中心词 1 条样本（多对一）。
             </li>
             <li>
-              <b>Skip-Gram</b>：中心词 → 逐个预测上下文词；每个中心词产生“实际上下文数”条样本（一对多），全句约是 CBOW 的 2w 倍。
+              <b>Skip-Gram</b>：中心词 → 逐个预测上下文词；每个中心词产生“实际上下文数”条样本（一对多），全句约是
+              CBOW 的 2w 倍。
             </li>
           </ul>
           <p className="note-quiet">
@@ -236,7 +267,7 @@ export function WindowLab() {
           className="inline-form"
           onSubmit={(e) => {
             e.preventDefault()
-            useCustomText(customText)
+            applyText(customText)
           }}
         >
           <input
@@ -257,7 +288,7 @@ export function WindowLab() {
 
       <Panel
         title="设置中心词和窗口大小"
-        hint="点句子里的任意词设为中心词，再拖动 w；黄色是中心词，绿色是窗口内的上下文，灰色在窗口外。"
+        hint="点句子里的任意词设为中心词，再拖动 w；黄色是中心词，蓝色是窗口内的上下文，灰色在窗口外。"
         action={
           <button
             type="button"
@@ -296,32 +327,7 @@ export function WindowLab() {
             </div>
 
             <div className="window-controls">
-              <label htmlFor="win-w" className="control-label">
-                窗口大小
-              </label>
-              <div className="range-wrap">
-                <input
-                  id="win-w"
-                  type="range"
-                  min={1}
-                  max={6}
-                  step={1}
-                  value={w}
-                  onChange={(e) => {
-                    setW(Number(e.target.value))
-                    setPlaying(false)
-                  }}
-                  style={{ ['--fill' as any]: `${((w - 1) / 5) * 100}%` }}
-                />
-                <div className="range-ticks">
-                  {[1, 2, 3, 4, 5, 6].map((n) => (
-                    <span key={n} className={w === n ? 'on' : ''}>
-                      {n}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <span className="range-value">w = {r.window}</span>
+              <span className="range-value">窗口大小 {r.window}</span>
               <button
                 type="button"
                 className={`btn btn-ghost ${playing ? 'is-playing' : ''}`}
@@ -353,7 +359,9 @@ export function WindowLab() {
               </div>
               <div>
                 <em>上下文词</em>
-                <b className="metric-words">{r.context.length ? r.context.map((c) => c.token).join(' · ') : '（无）'}</b>
+                <b className="metric-words">
+                  {r.context.length ? r.context.map((c) => c.token).join(' · ') : '（无）'}
+                </b>
               </div>
             </div>
           </div>
@@ -419,7 +427,9 @@ export function WindowLab() {
                         </div>
                       ))}
                     </div>
-                    <p className="pair-note">当前中心词产生 {r.current_sg.length} 条训练样本，每条只预测一个上下文词。</p>
+                    <p className="pair-note">
+                      当前中心词产生 {r.current_sg.length} 条训练样本，每条只预测一个上下文词。
+                    </p>
                   </>
                 ) : (
                   <p className="muted-text">当前中心词没有上下文，无法构造 Skip-Gram 样本。</p>
@@ -431,7 +441,9 @@ export function WindowLab() {
               <div className="counts-chart">
                 <div className="subhead">
                   <span>整句样本数对比</span>
-                  <span className="subhead-count">w = {r.window}，共 {r.counts.tokens} 个词</span>
+                  <span className="subhead-count">
+                    w = {r.window}，共 {r.counts.tokens} 个词
+                  </span>
                 </div>
                 <EChart ref={chartRef} option={countsOption} height={112} />
               </div>
@@ -474,7 +486,9 @@ export function WindowLab() {
                   <span className="scan-token">{row.token}</span>
                   <span className="scan-track">
                     <i
-                      className={row.index === r.center ? 'on' : row.context_indices.includes(r.center) ? 'near' : ''}
+                      className={
+                        row.index === r.center ? 'on' : row.context_indices.includes(r.center) ? 'near' : ''
+                      }
                       style={{ left: `${row.left_pct}%`, width: `${row.width_pct}%` }}
                     />
                   </span>

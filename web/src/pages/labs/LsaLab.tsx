@@ -1,9 +1,20 @@
+import { Range } from '../../components/Workspace'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Grid3X3, RotateCcw, Search, Sparkles } from 'lucide-react'
 import { apiPost, errorMessage, format3 } from '../../api'
 import type { LsaPayload } from '../../types'
 import { LabColumns } from '../../components/LabColumns'
-import { EChart, ErrorNote, ExportButton, Formula, Loading, Panel, Segmented, SideNote, type EChartHandle } from '../../components/ui'
+import {
+  EChart,
+  ErrorNote,
+  ExportButton,
+  Formula,
+  Loading,
+  Panel,
+  Segmented,
+  SideNote,
+  type EChartHandle,
+} from '../../components/ui'
 import { COLORS, FONT_BODY, FONT_NUM, tooltipBase } from '../../lib/theme'
 
 const CUSTOM_DEFAULT = `钱塘江大潮每年吸引很多游客观看。
@@ -147,7 +158,10 @@ export function LsaLab() {
       setAppliedDocs(null)
       setK(12)
     } else {
-      const lines = docsText.split('\n').map((x) => x.trim()).filter(Boolean)
+      const lines = docsText
+        .split('\n')
+        .map((x) => x.trim())
+        .filter(Boolean)
       setAppliedDocs(lines.length ? lines : [''])
       setK(4)
     }
@@ -223,8 +237,8 @@ export function LsaLab() {
         inRange: {
           color:
             matrixView === 'tfidf'
-              ? ['#F4F8F6', '#E1F0EB', '#9AC9C0', '#0D6B5F']
-              : ['#F5F7F4', '#E4EBE6', '#B9CBC4', '#5C766D'],
+              ? ['#F4F8F6', '#E1F0EB', '#9AC9C0', '#2565d8']
+              : ['#f8f9fb', '#E4EBE6', '#B9CBC4', '#5C766D'],
         },
       },
       series: [
@@ -425,14 +439,21 @@ export function LsaLab() {
 
   return (
     <LabColumns
+      controls={p && <Range title="保留维度 k" min={1} max={p.k_max} value={Math.min(k, p.k_max)} change={setK} />}
+      reset={() => setK(Math.min(source === 'custom' ? 4 : 12, p?.k_max ?? 12))}
       notes={
         <SideNote
           eyebrow="原理说明"
           title="LSA 潜在语义分析"
-          footer={<span>可以对比：LSA 用全局共现和 SVD 得到静态向量；后面的 CBOW / Skip-Gram 则用局部窗口直接学习向量。</span>}
+          footer={
+            <span>
+              可以对比：LSA 用全局共现和 SVD 得到静态向量；后面的 CBOW / Skip-Gram 则用局部窗口直接学习向量。
+            </span>
+          }
         >
           <p>
-            LSA（潜在语义分析）先把语料变成<b>词-文档矩阵</b>，再用 SVD 把它压到低维“潜在语义空间”。意思相近的词，即使没在同一篇文档里出现，也会共享相似的主题坐标。
+            LSA（潜在语义分析）先把语料变成<b>词-文档矩阵</b>，再用 SVD
+            把它压到低维“潜在语义空间”。意思相近的词，即使没在同一篇文档里出现，也会共享相似的主题坐标。
           </p>
           <Formula label="矩阵分解">A ≈ Uₖ Σₖ Vₖᵀ</Formula>
           <ul className="note-list">
@@ -450,7 +471,9 @@ export function LsaLab() {
             </li>
           </ul>
           <p className="note-quiet">
-            LSA 的局限：一个词仍然只有一个固定向量，无法区分一词多义；矩阵分解的计算量也随词表、文档数增长。这正是后面词向量与 BERT 要解决的问题。
+            LSA
+            的局限：一个词仍然只有一个固定向量，无法区分一词多义；矩阵分解的计算量也随词表、文档数增长。这正是后面词向量与
+            BERT 要解决的问题。
           </p>
         </SideNote>
       }
@@ -530,7 +553,9 @@ export function LsaLab() {
             </div>
             <div className="chart-card">
               <div className="chart-card-head">
-                <span>矩阵局部：词表前 {p.matrix.terms.length} 个词 × {p.matrix.doc_titles.length} 篇文档</span>
+                <span>
+                  矩阵局部：词表前 {p.matrix.terms.length} 个词 × {p.matrix.doc_titles.length} 篇文档
+                </span>
                 <ExportButton onClick={() => heatRef.current?.exportPng('LSA词文档矩阵')} />
               </div>
               <EChart ref={heatRef} option={heatOption} height={Math.max(260, p.matrix.terms.length * 30 + 70)} />
@@ -546,30 +571,6 @@ export function LsaLab() {
           hint="柱状图是奇异值，折线是累计解释方差；拖动 k 观察两者和重构误差的变化。"
         >
           <div className={busy ? 'is-refreshing' : ''}>
-            <div className="slider-row">
-              <label htmlFor="lsa-k" className="control-label">
-                保留维度 k
-              </label>
-              <div className="range-wrap range-wrap-k">
-                <input
-                  id="lsa-k"
-                  type="range"
-                  min={1}
-                  max={p.k_max}
-                  step={1}
-                  value={Math.min(k, p.k_max)}
-                  onChange={(e) => setK(Number(e.target.value))}
-                  style={{ ['--fill' as any]: `${((Math.min(k, p.k_max) - 1) / Math.max(1, p.k_max - 1)) * 100}%` }}
-                />
-                <div className="range-ticks range-ticks-spread">
-                  <span>1</span>
-                  <span>{Math.ceil(p.k_max / 2)}</span>
-                  <span>{p.k_max}</span>
-                </div>
-              </div>
-              <span className="range-value">k = {p.k}</span>
-            </div>
-
             <div className="grid-2 lsa-grid">
               <div className="chart-card">
                 <div className="chart-card-head">
@@ -616,7 +617,7 @@ export function LsaLab() {
       {p && (
         <Panel
           title="查询相似词或最相似的文档"
-          hint="点击散点查询该词；右侧可以切换“查词语 / 查句子”。黄色是当前词，绿色是近邻。"
+          hint="点击散点查询该词；右侧可以切换“查词语 / 查句子”。黄色是当前词，蓝色是近邻。"
         >
           <div className={busy ? 'is-refreshing' : ''}>
             <div className="lsa-query-grid">
@@ -645,8 +646,22 @@ export function LsaLab() {
                       else setQueryInput(source === 'builtin' ? '行者保护师父' : '')
                     }}
                     options={[
-                      { value: 'term', label: <><Search size={13} /> 查词语</> as any },
-                      { value: 'text', label: <><Search size={13} /> 查句子</> as any },
+                      {
+                        value: 'term',
+                        label: (
+                          <>
+                            <Search size={13} /> 查词语
+                          </>
+                        ) as any,
+                      },
+                      {
+                        value: 'text',
+                        label: (
+                          <>
+                            <Search size={13} /> 查句子
+                          </>
+                        ) as any,
+                      },
                     ]}
                   />
                   <span className="query-k-tag">使用前 k={p.k} 维</span>
@@ -689,7 +704,9 @@ export function LsaLab() {
                       {ex}
                     </button>
                   ))}
-                  {queryType === 'text' && source === 'custom' && <span className="control-hint">输入包含上方词表中词语的句子即可</span>}
+                  {queryType === 'text' && source === 'custom' && (
+                    <span className="control-hint">输入包含上方词表中词语的句子即可</span>
+                  )}
                 </div>
 
                 {queryError && <ErrorNote message={queryError} />}
@@ -700,9 +717,7 @@ export function LsaLab() {
                       <span>
                         查询：<b>{queryResult.query}</b>
                       </span>
-                      <span className="control-hint">
-                        当前使用 k = {queryResult.k}
-                      </span>
+                      <span className="control-hint">当前使用 k = {queryResult.k}</span>
                     </div>
                     {queryResult.query_type === 'text' && (
                       <div className="query-token-info">
@@ -717,7 +732,9 @@ export function LsaLab() {
                           </span>
                         ) : null}
                         {queryResult.unknown_tokens?.length ? (
-                          <span className="unknown-text">未在词表（被忽略）：{queryResult.unknown_tokens.join('、')}</span>
+                          <span className="unknown-text">
+                            未在词表（被忽略）：{queryResult.unknown_tokens.join('、')}
+                          </span>
                         ) : null}
                       </div>
                     )}
@@ -731,7 +748,12 @@ export function LsaLab() {
                           return (
                             <div className="result-item" key={`${label}-${i}`}>
                               {row.word ? (
-                                <button type="button" className="result-label result-word-btn" onClick={() => runTermQuery(row.word as string)} title="点击查询这个词">
+                                <button
+                                  type="button"
+                                  className="result-label result-word-btn"
+                                  onClick={() => runTermQuery(row.word as string)}
+                                  title="点击查询这个词"
+                                >
                                   <span className="result-rank">{i + 1}</span>
                                   {label}
                                 </button>

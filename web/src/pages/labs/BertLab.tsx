@@ -1,9 +1,20 @@
+import { Choice, useTool } from '../../components/Workspace'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Info, Play, Sparkles } from 'lucide-react'
 import { apiGet, apiPost, errorMessage } from '../../api'
 import type { BertAnalysis, BertPresetCase, BertPresets, BertStatus } from '../../types'
 import { LabColumns } from '../../components/LabColumns'
-import { EChart, ErrorNote, ExportButton, Formula, Loading, Panel, Segmented, SideNote, Tag, type EChartHandle } from '../../components/ui'
+import {
+  EChart,
+  ErrorNote,
+  ExportButton,
+  Formula,
+  Loading,
+  Panel,
+  SideNote,
+  Tag,
+  type EChartHandle,
+} from '../../components/ui'
 import { COLORS, FONT_BODY, FONT_NUM, tooltipBase } from '../../lib/theme'
 
 const LIVE_EXAMPLES = [
@@ -51,7 +62,12 @@ function Highlighted({ text, word }: { text: string; word: string }) {
   )
 }
 
-function layerOption(layersA: { layer: number; cosine: number }[], layersB: { layer: number; cosine: number }[], nameA = '歧义句对', nameB = '同义对照') {
+function layerOption(
+  layersA: { layer: number; cosine: number }[],
+  layersB: { layer: number; cosine: number }[],
+  nameA = '歧义句对',
+  nameB = '同义对照',
+) {
   const xs = layersA.map((l) => l.layer)
   const mk = (arr: { cosine: number }[], name: string, color: string) => ({
     name,
@@ -89,7 +105,10 @@ function layerOption(layersA: { layer: number; cosine: number }[], layersB: { la
       formatter: (params: any[]) => {
         const i = params[0].dataIndex
         return `第 <b>${xs[i]}</b> 层<br/>${params
-          .map((p: any) => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${p.color};margin-right:6px"></span>${p.seriesName}：<b>${Number(p.value).toFixed(4)}</b>`)
+          .map(
+            (p: any) =>
+              `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${p.color};margin-right:6px"></span>${p.seriesName}：<b>${Number(p.value).toFixed(4)}</b>`,
+          )
           .join('<br/>')}`
       },
     },
@@ -108,7 +127,12 @@ function layerOption(layersA: { layer: number; cosine: number }[], layersB: { la
       interval: 0.2,
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { color: COLORS.muted, fontSize: 11, fontFamily: FONT_NUM, formatter: (v: number) => v.toFixed(1) },
+      axisLabel: {
+        color: COLORS.muted,
+        fontSize: 11,
+        fontFamily: FONT_NUM,
+        formatter: (v: number) => v.toFixed(1),
+      },
       splitLine: { lineStyle: { color: '#E9ECE5', type: 'dashed' } },
     },
     series: [mk(layersA, nameA, COLORS.teal), mk(layersB, nameB, COLORS.tealMid)],
@@ -145,10 +169,14 @@ function VectorPreview({ analysis }: { analysis: BertAnalysis }) {
           const intensity = Math.min(1, Math.abs(v) / maxAbs)
           const bg =
             v >= 0
-              ? `rgba(13, 107, 95, ${0.07 + intensity * 0.83})`
+              ? `rgba(37, 101, 216, ${0.07 + intensity * 0.83})`
               : `rgba(108, 122, 114, ${0.07 + intensity * 0.83})`
           return (
-            <span key={i} style={{ background: bg, color: intensity > 0.52 ? '#FFFFFF' : COLORS.ink }} title={`第 ${i + 1} 维：${v.toFixed(4)}`}>
+            <span
+              key={i}
+              style={{ background: bg, color: intensity > 0.52 ? '#FFFFFF' : COLORS.ink }}
+              title={`第 ${i + 1} 维：${v.toFixed(4)}`}
+            >
               {v.toFixed(1)}
             </span>
           )
@@ -160,7 +188,7 @@ function VectorPreview({ analysis }: { analysis: BertAnalysis }) {
     <div className="vec-preview">
       <div className="subhead">
         <span>两个上下文向量的前 24 维（共 {analysis.dim} 维）</span>
-        <span className="subhead-count">青绿 = 正值 · 灰 = 负值 · 颜色越深绝对值越大</span>
+        <span className="subhead-count">蓝色 = 正值 · 灰 = 负值 · 颜色越深绝对值越大</span>
       </div>
       {cells(a, '向量 A', analysis.norm_a)}
       {cells(b, '向量 B', analysis.norm_b)}
@@ -169,6 +197,8 @@ function VectorPreview({ analysis }: { analysis: BertAnalysis }) {
 }
 
 export function BertLab() {
+  const { visible } = useTool()
+  const [same, setSame] = useState(false)
   const [mode, setMode] = useState<'preset' | 'live'>('preset')
   const [presets, setPresets] = useState<BertPresets | null>(null)
   const [presetsError, setPresetsError] = useState<string | null>(null)
@@ -206,6 +236,7 @@ export function BertLab() {
   }, [loadPresets])
 
   useEffect(() => {
+    if (!visible) return
     let cancelled = false
     const tick = () => {
       apiGet<BertStatus>('/bert/status')
@@ -220,9 +251,10 @@ export function BertLab() {
       cancelled = true
       window.clearInterval(timer)
     }
-  }, [])
+  }, [visible])
 
-  const preset = presets?.cases?.[presetIdx] as (BertPresetCase & { live_amb?: BertAnalysis; live_same?: BertAnalysis }) | undefined
+  const preset = presets?.cases?.[presetIdx] as
+    (BertPresetCase & { live_amb?: BertAnalysis; live_same?: BertAnalysis }) | undefined
 
   const analyzeLive = async () => {
     const seq = ++liveSeq.current
@@ -253,7 +285,9 @@ export function BertLab() {
         setLiveResult(res)
         setLiveLoading(false)
         // 刷新状态（首次加载后变为 ready）
-        apiGet<BertStatus>('/bert/status').then(setStatus).catch(() => undefined)
+        apiGet<BertStatus>('/bert/status')
+          .then(setStatus)
+          .catch(() => undefined)
       }
     } catch (err) {
       if (seq === liveSeq.current) {
@@ -275,7 +309,12 @@ export function BertLab() {
 
   const presetLayerOpt = useMemo(() => {
     if (!preset?.live_amb || !preset?.live_same) return null
-    return layerOption(preset.live_amb.layer_cosine, preset.live_same.layer_cosine, `${preset.senseA} / ${preset.senseB}（歧义句对）`, '同义对照句')
+    return layerOption(
+      preset.live_amb.layer_cosine,
+      preset.live_same.layer_cosine,
+      `${preset.senseA} / ${preset.senseB}（歧义句对）`,
+      '同义对照句',
+    )
   }, [preset])
 
   // 实时模式只画一条线，显式用单序列 option（避免出现重复图例）
@@ -288,7 +327,8 @@ export function BertLab() {
       tooltip: {
         ...tooltipBase,
         trigger: 'axis',
-        formatter: (params: any[]) => `第 <b>${params[0].dataIndex + 1}</b> 层<br/>余弦相似度：<b>${Number(params[0].value).toFixed(4)}</b>`,
+        formatter: (params: any[]) =>
+          `第 <b>${params[0].dataIndex + 1}</b> 层<br/>余弦相似度：<b>${Number(params[0].value).toFixed(4)}</b>`,
       },
       xAxis: {
         type: 'category',
@@ -305,7 +345,12 @@ export function BertLab() {
         interval: 0.2,
         axisLine: { show: false },
         axisTick: { show: false },
-        axisLabel: { color: COLORS.muted, fontSize: 11, fontFamily: FONT_NUM, formatter: (v: number) => v.toFixed(1) },
+        axisLabel: {
+          color: COLORS.muted,
+          fontSize: 11,
+          fontFamily: FONT_NUM,
+          formatter: (v: number) => v.toFixed(1),
+        },
         splitLine: { lineStyle: { color: '#E9ECE5', type: 'dashed' } },
       },
       series: [
@@ -346,14 +391,48 @@ export function BertLab() {
 
   return (
     <LabColumns
+      controls={
+        mode === 'preset' ? (
+          <>
+            <Choice
+              title="目标词"
+              values={presets?.cases.map((c) => c.word) ?? []}
+              index={presetIdx}
+              change={setPresetIdx}
+            />
+            <Choice
+              title="语境对比"
+              values={['不同含义', '相同含义']}
+              index={Number(same)}
+              change={(i) => setSame(i === 1)}
+            />
+            <p className="note padded">bert-base-chinese · 12 层 · 预置结果</p>
+          </>
+        ) : (
+          <p className="note padded">{statusText}。在两句话中使用同一个目标词。</p>
+        )
+      }
+      reset={
+        mode === 'preset'
+          ? () => {
+              setPresetIdx(0)
+              setSame(false)
+            }
+          : undefined
+      }
       notes={
         <SideNote
           eyebrow="原理说明"
           title="静态向量与 BERT 动态向量"
-          footer={<span>注意：相似度不是“同义/不同义”的分类概率。要看语义是否真的变化，最好配一句同义对照句，或换目标词做对照。</span>}
+          footer={
+            <span>
+              注意：相似度不是“同义/不同义”的分类概率。要看语义是否真的变化，最好配一句同义对照句，或换目标词做对照。
+            </span>
+          }
         >
           <p>
-            CBOW / Skip-Gram 的词向量是查表：同一个词无论出现在哪句话里，都取到<b>同一行参数</b>，所以静态向量的相似度恒为 1。BERT 先把整句话编码，再在每个位置输出<b>随上下文变化的向量</b>。
+            CBOW / Skip-Gram 的词向量是查表：同一个词无论出现在哪句话里，都取到<b>同一行参数</b>
+            ，所以静态向量的相似度恒为 1。BERT 先把整句话编码，再在每个位置输出<b>随上下文变化的向量</b>。
           </p>
           <Formula label="余弦相似度">cos(a, b) = (a · b) / (‖a‖ ‖b‖)</Formula>
           <ul className="note-list">
@@ -364,130 +443,77 @@ export function BertLab() {
               <b>取向量</b>：取最后 4 层（第 9–12 层）隐藏状态在目标词对应 token 上的均值，再做 L2 无关的余弦比较。
             </li>
             <li>
-              <b>同义对照</b>：同一义项的两句话，相似度仍在 0.92 以上；跨义项则明显下降。这说明下降来自语义变化，而不是“句子不同”。
+              <b>同义对照</b>：同一义项的两句话，相似度仍在 0.92
+              以上；跨义项则明显下降。这说明下降来自语义变化，而不是“句子不同”。
             </li>
             <li>
-              <b>逐层曲线</b>：前几层更偏字面与句法，越往后上下文信息融合得越多，跨义项的相似度往往在深层下降得更明显。
+              <b>逐层曲线</b>
+              ：前几层更偏字面与句法，越往后上下文信息融合得越多，跨义项的相似度往往在深层下降得更明显。
             </li>
           </ul>
           <p className="note-quiet">
-            局限：BERT 的上下文向量还会受句子结构、搭配和模型自身偏置影响，余弦值没有绝对的“同义阈值”。三组预置实验的数值来自本地真实运行，与原始资料一致。
+            局限：BERT
+            的上下文向量还会受句子结构、搭配和模型自身偏置影响，余弦值没有绝对的“同义阈值”。三组预置实验的数值来自本地真实运行，与原始资料一致。
           </p>
         </SideNote>
       }
     >
-      <Panel
-        title="静态词向量与 BERT 的相似度对比"
-        hint="先看预置的三组多义词实验；也可以切到“实时输入两句话”，计算任意两句里同一个词的上下文相似度。"
-        action={
-          <Segmented
-            size="sm"
-            ariaLabel="BERT 实验模式"
-            value={mode}
-            onChange={setMode}
-            options={[
-              { value: 'preset', label: '预置多义实验' },
-              { value: 'live', label: '实时输入两句话' },
-            ]}
-          />
-        }
-      >
+      <div className="tabs">
+        <button aria-pressed={mode === 'preset'} onClick={() => setMode('preset')}>
+          预置语境
+        </button>
+        <button aria-pressed={mode === 'live'} onClick={() => setMode('live')}>
+          实时分析
+        </button>
+      </div>
+      <Panel>
         {mode === 'preset' && (
           <>
             {presetsLoading && <Loading label="正在读取预置实验结果…" />}
             {presetsError && <ErrorNote message={presetsError} onRetry={loadPresets} />}
-            {preset && presets && (
+            {preset && (
               <>
-                <div className="preset-chips">
-                  {presets.cases.map((c, i) => (
-                    <button
-                      key={c.word}
-                      type="button"
-                      className={`bert-case-chip ${presetIdx === i ? 'on' : ''}`}
-                      onClick={() => setPresetIdx(i)}
-                    >
-                      <b>{c.word}</b>
-                      <span>
-                        {c.senseA} ↔ {c.senseB}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-
-                <div className="sentence-cards">
-                  <div className="sentence-card">
-                    <div className="sentence-card-head">
-                      <span className="sentence-tag">句子 A</span>
-                      <Tag tone="amber">{preset.senseA}</Tag>
-                    </div>
-                    <p>
-                      <Highlighted text={preset.sentA} word={preset.word} />
-                    </p>
+                <section className="sheet">
+                  <h3>语境对比</h3>
+                  <p className="example">
+                    <Highlighted text={same ? baselineFirst : preset.sentA} word={preset.word} />
+                  </p>
+                  <p className="example">
+                    <Highlighted text={same ? baselineSecond : preset.sentB} word={preset.word} />
+                  </p>
+                </section>
+                <div className="stats">
+                  <div>
+                    <small>目标词</small>
+                    <strong className="metric">{preset.word}</strong>
                   </div>
-                  <div className="sentence-card">
-                    <div className="sentence-card-head">
-                      <span className="sentence-tag">句子 B</span>
-                      <Tag tone="amber">{preset.senseB}</Tag>
-                    </div>
-                    <p>
-                      <Highlighted text={preset.sentB} word={preset.word} />
-                    </p>
+                  <div>
+                    <small>BERT 相似度</small>
+                    <strong className="metric">{(same ? preset.cos_same : preset.cos_amb).toFixed(4)}</strong>
+                  </div>
+                  <div>
+                    <small>静态相似度</small>
+                    <strong className="metric">1.0000</strong>
                   </div>
                 </div>
-
-                <div className="baseline-card">
-                  <div className="baseline-head">
-                    <span className="sentence-tag">
-                      <Sparkles size={13} /> 同义对照句（同一义项）
-                    </span>
-                    <span className="control-hint">用来证明：BERT 并不是“随便两句都低”</span>
-                  </div>
-                  <div className="baseline-sentences">
-                    <p>
-                      <em>对照 1</em>
-                      <Highlighted text={baselineFirst} word={preset.word} />
-                    </p>
-                    <p>
-                      <em>对照 2</em>
-                      <Highlighted text={baselineSecond} word={preset.word} />
-                    </p>
-                  </div>
-                </div>
-
-                <div className="sim-panel">
-                  <div className="sim-bars">
-                    <div className="subhead">
-                      <span>「{preset.word}」在三种情况下的余弦相似度</span>
-                      <span className="subhead-count">0（完全不同）— 1（完全相同方向）</span>
+                {presetLayerOpt && (
+                  <section className="sheet">
+                    <div className="row between">
+                      <h3>逐层余弦相似度</h3>
+                      <ExportButton
+                        onClick={() => presetChartRef.current?.exportPng(preset.word + '的BERT逐层相似度')}
+                      />
                     </div>
-                    {similarityRow('静态词向量', 'CBOW / Skip-Gram：同一个词永远同一行参数', 1.0, 'slate')}
-                    {similarityRow('BERT · 跨义项（句子 A ↔ B）', `预置结果 ${preset.cos_amb.toFixed(4)}`, preset.cos_amb, 'strong')}
-                    {similarityRow('BERT · 同义对照', `预置结果 ${preset.cos_same.toFixed(4)}`, preset.cos_same, 'mid')}
-                    <p className="sim-verdict">
-                      静态向量看不出词义已经改变，永远是 <b>1.0000</b>；BERT 在跨义项时降到{' '}
-                      <b className="text-strong">{preset.cos_amb.toFixed(4)}</b>，而同义对照句仍有{' '}
-                      <b className="text-mid">{preset.cos_same.toFixed(4)}</b>，高出{' '}
-                      <b>{preset.gap.toFixed(4)}</b>。差距来自词义变化，而不是句子不同。
+                    <EChart ref={presetChartRef} option={presetLayerOpt} height={265} />
+                    <p className="note">
+                      最终相似度通过最后四层的平均向量计算。两个语境的相似度相差 {preset.gap.toFixed(4)}。
                     </p>
-                  </div>
-                  {presetLayerOpt && preset.live_amb && preset.live_same && (
-                    <div className="chart-card">
-                      <div className="chart-card-head">
-                        <span>逐层余弦相似度（第 1–12 层）</span>
-                        <ExportButton onClick={() => presetChartRef.current?.exportPng(`${preset.word}的BERT逐层相似度`)} />
-                      </div>
-                      <EChart ref={presetChartRef} option={presetLayerOpt} height={280} />
-                      <p className="panel-footnote">
-                        {preset.live_amb.layers_used} 得到上面的 {preset.cos_amb.toFixed(4)} / {preset.cos_same.toFixed(4)}。逐层曲线由本地 BERT 实时计算得到。
-                      </p>
-                    </div>
-                  )}
-                </div>
+                  </section>
+                )}
               </>
             )}
           </>
         )}
-
         {mode === 'live' && (
           <>
             <div className="live-form">
@@ -557,7 +583,12 @@ export function BertLab() {
                     placeholder="例如：苹果"
                   />
                 </div>
-                <button type="button" className="btn btn-primary btn-lg" onClick={analyzeLive} disabled={liveLoading}>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-lg"
+                  onClick={analyzeLive}
+                  disabled={liveLoading}
+                >
                   <Play size={15} fill="currentColor" /> {liveLoading ? '正在计算…' : '计算 BERT 相似度'}
                 </button>
                 <span className="control-hint">
@@ -598,7 +629,10 @@ export function BertLab() {
                     </div>
                     <div className="token-row bert-tokens">
                       {liveResult.tokens_a.map((t, i) => (
-                        <span key={i} className={`bert-token ${t.is_target ? 'is-target' : ''} ${/^\[/.test(t.token) ? 'is-special' : ''}`}>
+                        <span
+                          key={i}
+                          className={`bert-token ${t.is_target ? 'is-target' : ''} ${/^\[/.test(t.token) ? 'is-special' : ''}`}
+                        >
                           {t.token}
                         </span>
                       ))}
@@ -614,7 +648,10 @@ export function BertLab() {
                     </div>
                     <div className="token-row bert-tokens">
                       {liveResult.tokens_b.map((t, i) => (
-                        <span key={i} className={`bert-token ${t.is_target ? 'is-target' : ''} ${/^\[/.test(t.token) ? 'is-special' : ''}`}>
+                        <span
+                          key={i}
+                          className={`bert-token ${t.is_target ? 'is-target' : ''} ${/^\[/.test(t.token) ? 'is-special' : ''}`}
+                        >
                           {t.token}
                         </span>
                       ))}
@@ -632,7 +669,9 @@ export function BertLab() {
                       <ExportButton onClick={() => liveChartRef.current?.exportPng('BERT逐层相似度')} />
                     </div>
                     <EChart ref={liveChartRef} option={liveLayerSingleOpt} height={272} />
-                    <p className="panel-footnote">最终数值取最后 4 层（第 9–12 层）的均值；前面的层只用于观察变化趋势。</p>
+                    <p className="panel-footnote">
+                      最终数值取最后 4 层（第 9–12 层）的均值；前面的层只用于观察变化趋势。
+                    </p>
                   </div>
                   <div className="chart-card">
                     <div className="chart-card-head">
@@ -641,7 +680,8 @@ export function BertLab() {
                     </div>
                     <VectorPreview analysis={liveResult} />
                     <p className="panel-footnote">
-                      <Info size={14} /> 余弦相似度不是“同义概率”。请把它当作相对指标：换一句同义句作对照，或者换一个目标词再比较。
+                      <Info size={14} />{' '}
+                      余弦相似度不是“同义概率”。请把它当作相对指标：换一句同义句作对照，或者换一个目标词再比较。
                     </p>
                   </div>
                 </div>
@@ -656,7 +696,10 @@ export function BertLab() {
                 <Sparkles size={18} />
                 <div>
                   <strong>还没有计算</strong>
-                  <p>先试默认的“苹果”歧义句对，再换成“苹果 · 同义对照”，对比两个相似度，就能看出 BERT 区分的到底是句子还是词义。</p>
+                  <p>
+                    先试默认的“苹果”歧义句对，再换成“苹果 · 同义对照”，对比两个相似度，就能看出 BERT
+                    区分的到底是句子还是词义。
+                  </p>
                 </div>
               </div>
             )}

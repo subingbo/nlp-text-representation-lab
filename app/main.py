@@ -19,9 +19,11 @@ from pydantic import BaseModel, Field
 
 from .nlp.accel_service import accel_overview, compute_cost, huffman_for_custom, huffman_for_builtin, run_negative_demo
 from .nlp.bert_service import bert_service
+from .nlp.check_service import MAX_TEXT_CHARS, check_service
 from .nlp.common import ARTIFACTS_DIR, ROOT, read_json
 from .nlp.corpus import corpus_store
 from .nlp.embeddings import registry
+from .nlp.game_service import game_service
 from .nlp.lsa import LSAModel, build_custom_lsa_from_lines, load_builtin_lsa
 from .nlp.train_service import MAX_CORPUS_CHARS, training_manager
 from .nlp.window import analyze_window
@@ -129,6 +131,21 @@ class ExploreCompareReq(BaseModel):
     word_a: str = Field(min_length=1, max_length=20)
     word_b: str = Field(min_length=1, max_length=20)
     lsa_k: int = 12
+
+
+class GameGuessReq(BaseModel):
+    session_id: str = Field(min_length=8, max_length=64)
+    word: str = Field(min_length=1, max_length=20)
+
+
+class ClozeAnswerReq(BaseModel):
+    question_id: str = Field(min_length=1, max_length=32)
+    choice: str = Field(min_length=1, max_length=20)
+
+
+class TextCheckReq(BaseModel):
+    text_a: str = Field(min_length=1, max_length=MAX_TEXT_CHARS)
+    text_b: str = Field(min_length=1, max_length=MAX_TEXT_CHARS)
 
 
 # ---------------------------------------------------------------------------
@@ -467,6 +484,58 @@ def explore_compare(req: ExploreCompareReq) -> dict[str, Any]:
             entry["reason"] = f"「{'」「'.join(miss)}」不在 LSA 词表中"
         out["models"]["lsa"] = entry
     return out
+
+
+# ---------------------------------------------------------------------------
+# 词海寻踪
+# ---------------------------------------------------------------------------
+@app.post("/api/game/round")
+def game_round() -> dict[str, Any]:
+    try:
+        return game_service.new_round()
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.post("/api/game/guess")
+def game_guess(req: GameGuessReq) -> dict[str, Any]:
+    try:
+        return game_service.guess(req.session_id, req.word)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="这一局已经过期，请点“换一局”重新开始") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.get("/api/game/cloze")
+def game_cloze(exclude: str | None = Query(default=None, max_length=200)) -> dict[str, Any]:
+    ids = [x.strip() for x in (exclude or "").split(",") if x.strip()]
+    return game_service.get_cloze(ids)
+
+
+@app.post("/api/game/cloze/answer")
+def game_cloze_answer(req: ClozeAnswerReq) -> dict[str, Any]:
+    try:
+        return game_service.answer_cloze(req.question_id, req.choice)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="题目不存在，请换一题") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+# ---------------------------------------------------------------------------
+# 文镜查重
+# ---------------------------------------------------------------------------
+@app.post("/api/check/compare")
+def check_compare(req: TextCheckReq) -> dict[str, Any]:
+    try:
+        return check_service.compare(req.text_a, req.text_b)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 # ---------------------------------------------------------------------------

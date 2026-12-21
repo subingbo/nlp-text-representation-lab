@@ -10,6 +10,9 @@ import HomePage from '../pages/HomePage'
 import QuizPage from '../pages/QuizPage'
 import ExplorePage from '../pages/ExplorePage'
 import LabsPage from '../pages/LabsPage'
+import GamePage from '../pages/GamePage'
+import MirrorPage from '../pages/MirrorPage'
+import LabHubPage from '../pages/LabHubPage'
 import { HistoryPage, Word2Vec } from '../pages/Word2Vec'
 
 function DemoDock() {
@@ -59,6 +62,9 @@ function DemoDock() {
 }
 
 function Page({ path }: { path: string }) {
+  if (path === '/game') return <GamePage />
+  if (path === '/mirror') return <MirrorPage />
+  if (path === '/lab') return <LabHubPage />
   if (path === '/labs/cbow') return <Word2Vec />
   if (path === '/history') return <HistoryPage />
   if (path.startsWith('/labs/')) return <LabsPage chapter={path.slice(6)} />
@@ -122,7 +128,7 @@ export function Layout() {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [location.key, path])
   if (!Object.prototype.hasOwnProperty.call(titles, path))
-    return <Navigate replace to={path === '/labs' ? '/labs/preprocess' : '/labs/cbow'} />
+    return <Navigate replace to={path === '/labs' ? '/labs/preprocess' : '/game'} />
   const classes = [
     compact ? 'compact' : '',
     collapsed ? 'collapse' : '',

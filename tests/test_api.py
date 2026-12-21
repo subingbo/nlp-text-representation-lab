@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""接口冒烟测试（跳过 BERT 预加载与实际推理；BERT 由前端端到端测试覆盖）。"""
+"""接口冒烟测试（跳过 BERT 预加载；需要时由本地 bert-base-chinese 完成推理）。"""
 import os
 import pathlib
 import sys
@@ -13,6 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.nlp.game_service import ALL_TARGETS, CLOZE_QUESTIONS
 
 
 @pytest.fixture(scope="module")
@@ -100,3 +101,95 @@ def test_explore_and_spa(client):
     index = client.get("/")
     assert index.status_code == 200 and "NLP 实验工作台" in index.text
     assert client.get("/api/does-not-exist").status_code == 404
+
+
+def test_game_guess_api(client):
+    r = client.post("/api/game/round").json()
+    assert r["session_id"] and r["vocab_size"] == 4183 and r["word_length"] >= 2
+    assert "answer" not in r and "target" not in r
+
+    oov = client.post("/api/game/guess", json={"session_id": r["session_id"], "word": "量子纠缠"}).json()
+    assert oov["in_vocab"] is False and oov["rank"] is None and "词表" in oov["message"]
+
+    first = client.post("/api/game/guess", json={"session_id": r["session_id"], "word": "行者"}).json()
+    assert first["in_vocab"] is True and first["guess_count"] == 1
+    again = client.post("/api/game/guess", json={"session_id": r["session_id"], "word": "行者"}).json()
+    assert again["duplicate"] is True and again["guess_count"] == 1
+
+    r2 = client.post("/api/game/round").json()
+    for word in ALL_TARGETS:
+        g = client.post("/api/game/guess", json={"session_id": r2["session_id"], "word": word}).json()
+        if g["correct"]:
+            assert g["answer"] == word and g["solved"] is True and g["rank"] == 1
+            assert len(g["neighbors"]) == 5 and g["neighbors"][0]["word"] != word
+            break
+    else:
+        raise AssertionError("没有猜中任何预设目标词")
+
+    assert client.post("/api/game/guess", json={"session_id": "missing-session", "word": "行者"}).status_code == 404
+
+
+def test_cloze_api(client):
+    all_ids = [q["id"] for q in CLOZE_QUESTIONS]
+    exclude_q1 = ",".join(i for i in all_ids if i != "q1")
+    q = client.get("/api/game/cloze", params={"exclude": exclude_q1}).json()
+    assert q["id"] == "q1" and q["tokens"][q["blank_index"]] is None
+    assert set(q["options"]) == {"土地", "菩萨", "行者", "龙王"}
+    assert not ({"answer", "cbow", "correct"} & set(q))
+
+    a = client.post("/api/game/cloze/answer", json={"question_id": "q1", "choice": "土地"}).json()
+    assert a["correct"] is True and a["answer"] == "土地"
+    assert a["cbow"]["hit"] is True and a["cbow"]["answer_in_top5"] is True
+    assert a["cbow"]["answer_rank"] == 1 and a["cbow"]["answer_prob"] > 0.99
+    assert len(a["cbow"]["predictions"]) == 5
+
+    # 玩家选错但 CBOW 答对的题
+    exclude_q2 = ",".join(i for i in all_ids if i != "q2")
+    assert client.get("/api/game/cloze", params={"exclude": exclude_q2}).json()["id"] == "q2"
+    wrong = client.post("/api/game/cloze/answer", json={"question_id": "q2", "choice": "玉帝"}).json()
+    assert wrong["correct"] is False and wrong["answer"] == "如来" and wrong["cbow"]["hit"] is True
+
+    # 玩家答对但 CBOW 没进 Top5 的题
+    exclude_q7 = ",".join(i for i in all_ids if i != "q7")
+    assert client.get("/api/game/cloze", params={"exclude": exclude_q7}).json()["id"] == "q7"
+    beat = client.post("/api/game/cloze/answer", json={"question_id": "q7", "choice": "行者"}).json()
+    assert beat["correct"] is True and beat["answer"] == "行者"
+    assert beat["cbow"]["hit"] is False and beat["cbow"]["answer_in_top5"] is False
+    assert beat["cbow"]["answer_rank"] > 5
+
+    assert client.post("/api/game/cloze/answer", json={"question_id": "q1", "choice": "不存在"}).status_code == 422
+    assert client.post("/api/game/cloze/answer", json={"question_id": "q99", "choice": "土地"}).status_code == 404
+
+
+def test_mirror_check_api(client):
+    rewrite = client.post(
+        "/api/check/compare",
+        json={
+            "text_a": "行者抡起金箍棒，把妖怪打跑了。",
+            "text_b": "孙悟空举起如意金箍棒，将妖精赶走了。",
+        },
+    )
+    assert rewrite.status_code == 200
+    data = rewrite.json()
+    assert data["tfidf"]["score"] < 0.45
+    assert data["word2vec"]["score"] is not None and data["word2vec"]["score"] > 0.5
+    assert data["bert"]["score"] is not None and data["bert"]["score"] > 0.8
+    assert data["word2vec"]["low_coverage"] is False
+    assert "金箍棒" in data["keywords"]["known"]
+    assert "不是查重率" in data["disclaimer"]
+
+    apple = client.post(
+        "/api/check/compare",
+        json={
+            "text_a": "我今天在超市买了一个很甜的苹果。",
+            "text_b": "这个苹果是红富士，吃起来特别脆。",
+        },
+    ).json()
+    assert apple["word2vec"]["low_coverage"] is True
+    assert "苹果" in apple["keywords"]["unknown"] and "超市" in apple["keywords"]["unknown"]
+    assert apple["bert"]["score"] is not None
+
+    bad = client.post("/api/check/compare", json={"text_a": "   ", "text_b": "有内容"})
+    assert bad.status_code == 422
+    too_long = client.post("/api/check/compare", json={"text_a": "字" * 1201, "text_b": "内容"})
+    assert too_long.status_code == 422

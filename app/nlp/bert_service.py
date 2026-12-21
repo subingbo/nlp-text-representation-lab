@@ -80,6 +80,43 @@ class BertService:
                 self.model = None
                 raise RuntimeError(self.error) from exc
 
+    def sentence_similarity(self, text_a: str, text_b: str) -> dict[str, Any]:
+        """文镜查重用：最后 4 层隐藏状态做均值池化，返回两段文本的句向量余弦。"""
+        a = (text_a or "").strip()
+        b = (text_b or "").strip()
+        if not a or not b:
+            raise ValueError("请填写两段文本")
+        self.ensure_loaded()
+        assert self.tokenizer is not None and self.model is not None
+        enc = self.tokenizer(
+            [a, b],
+            return_tensors="pt",
+            padding=True,
+            truncation=True,
+            max_length=256,
+        )
+        token_counts = enc["attention_mask"].sum(dim=1).tolist()
+        enc = {k: v.to(self.device) for k, v in enc.items()}
+        with torch.no_grad():
+            out = self.model(**enc)
+            hidden_states = out.hidden_states
+            if hidden_states is None or len(hidden_states) < 4:
+                raise RuntimeError("模型没有返回足够的隐藏层状态")
+            last4 = torch.stack(hidden_states[-4:], dim=0).mean(dim=0)  # [B, L, H]
+            mask = enc["attention_mask"].unsqueeze(-1).float()
+            pooled = (last4 * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1.0)
+            normed = torch.nn.functional.normalize(pooled, p=2, dim=1)
+            score = float((normed[0] * normed[1]).sum().item())
+        return {
+            "score": round(score, 4),
+            "model": MODEL_NAME,
+            "layers_used": "最后 4 层（第 9–12 层）均值池化",
+            "dim": int(pooled.shape[-1]),
+            "device": str(self.device),
+            "token_counts": [int(x) for x in token_counts],
+            "truncated": any(int(x) >= 256 for x in token_counts),
+        }
+
     def analyze(self, sentence_a: str, sentence_b: str, target: str) -> dict[str, Any]:
         a = (sentence_a or "").strip()
         b = (sentence_b or "").strip()

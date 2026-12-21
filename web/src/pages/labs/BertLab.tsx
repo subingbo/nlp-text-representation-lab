@@ -106,18 +106,16 @@ function layerOption(layersA: { layer: number; cosine: number }[], layersB: { la
       min: 0,
       max: 1,
       interval: 0.2,
-      name: '余弦相似度',
-      nameTextStyle: { color: COLORS.muted, fontSize: 11, fontFamily: FONT_BODY, padding: [0, 0, 0, 6] },
       axisLine: { show: false },
       axisTick: { show: false },
       axisLabel: { color: COLORS.muted, fontSize: 11, fontFamily: FONT_NUM, formatter: (v: number) => v.toFixed(1) },
       splitLine: { lineStyle: { color: '#E9ECE5', type: 'dashed' } },
     },
-    series: [mk(layersA, nameA, COLORS.rose), mk(layersB, nameB, COLORS.teal)],
+    series: [mk(layersA, nameA, COLORS.teal), mk(layersB, nameB, COLORS.tealMid)],
   }
 }
 
-function similarityRow(label: string, sub: string, value: number, tone: 'slate' | 'rose' | 'teal') {
+function similarityRow(label: string, sub: string, value: number, tone: 'slate' | 'strong' | 'mid') {
   return (
     <div className="sim-row">
       <div className="sim-row-label">
@@ -147,8 +145,8 @@ function VectorPreview({ analysis }: { analysis: BertAnalysis }) {
           const intensity = Math.min(1, Math.abs(v) / maxAbs)
           const bg =
             v >= 0
-              ? `rgba(14, 111, 100, ${0.08 + intensity * 0.82})`
-              : `rgba(184, 74, 94, ${0.08 + intensity * 0.82})`
+              ? `rgba(13, 107, 95, ${0.07 + intensity * 0.83})`
+              : `rgba(108, 122, 114, ${0.07 + intensity * 0.83})`
           return (
             <span key={i} style={{ background: bg, color: intensity > 0.52 ? '#FFFFFF' : COLORS.ink }} title={`第 ${i + 1} 维：${v.toFixed(4)}`}>
               {v.toFixed(1)}
@@ -162,7 +160,7 @@ function VectorPreview({ analysis }: { analysis: BertAnalysis }) {
     <div className="vec-preview">
       <div className="subhead">
         <span>两个上下文向量的前 24 维（共 {analysis.dim} 维）</span>
-        <span className="subhead-count">青绿 = 正值 · 玫红 = 负值 · 颜色越深绝对值越大</span>
+        <span className="subhead-count">青绿 = 正值 · 灰 = 负值 · 颜色越深绝对值越大</span>
       </div>
       {cells(a, '向量 A', analysis.norm_a)}
       {cells(b, '向量 B', analysis.norm_b)}
@@ -320,7 +318,7 @@ export function BertLab() {
           symbolSize: 6,
           lineStyle: { color: COLORS.teal, width: 2.2 },
           itemStyle: { color: COLORS.teal, borderColor: '#fff', borderWidth: 1.2 },
-          areaStyle: { color: 'rgba(14,111,100,0.07)' },
+          areaStyle: { color: 'rgba(13,107,95,0.07)' },
           endLabel: {
             show: true,
             formatter: (p: any) => Number(p.value).toFixed(3),
@@ -334,7 +332,7 @@ export function BertLab() {
     }
   }, [liveResult])
 
-  const statusTone = status?.ready ? 'teal' : status?.state === 'error' ? 'rose' : status?.state === 'loading' ? 'amber' : 'slate'
+  const statusTone = status?.ready ? 'teal' : status?.state === 'error' ? 'rose' : 'slate'
   const statusText = status?.ready
     ? `模型已就绪 · ${status.device === 'cuda' ? 'GPU' : 'CPU'}`
     : status?.state === 'loading'
@@ -464,12 +462,12 @@ export function BertLab() {
                       <span className="subhead-count">0（完全不同）— 1（完全相同方向）</span>
                     </div>
                     {similarityRow('静态词向量', 'CBOW / Skip-Gram：同一个词永远同一行参数', 1.0, 'slate')}
-                    {similarityRow('BERT · 跨义项（句子 A ↔ B）', `预置结果 ${preset.cos_amb.toFixed(4)}`, preset.cos_amb, 'rose')}
-                    {similarityRow('BERT · 同义对照', `预置结果 ${preset.cos_same.toFixed(4)}`, preset.cos_same, 'teal')}
+                    {similarityRow('BERT · 跨义项（句子 A ↔ B）', `预置结果 ${preset.cos_amb.toFixed(4)}`, preset.cos_amb, 'strong')}
+                    {similarityRow('BERT · 同义对照', `预置结果 ${preset.cos_same.toFixed(4)}`, preset.cos_same, 'mid')}
                     <p className="sim-verdict">
                       静态向量看不出词义已经改变，永远是 <b>1.0000</b>；BERT 在跨义项时降到{' '}
-                      <b className="text-rose">{preset.cos_amb.toFixed(4)}</b>，而同义对照句仍有{' '}
-                      <b className="text-teal">{preset.cos_same.toFixed(4)}</b>，高出{' '}
+                      <b className="text-strong">{preset.cos_amb.toFixed(4)}</b>，而同义对照句仍有{' '}
+                      <b className="text-mid">{preset.cos_same.toFixed(4)}</b>，高出{' '}
                       <b>{preset.gap.toFixed(4)}</b>。差距来自词义变化，而不是句子不同。
                     </p>
                   </div>
@@ -508,7 +506,7 @@ export function BertLab() {
                     </button>
                   ))}
                 </div>
-                <Tag tone={statusTone === 'amber' ? 'amber' : statusTone === 'rose' ? 'rose' : statusTone === 'teal' ? 'teal' : 'slate'}>
+                <Tag tone={statusTone === 'rose' ? 'rose' : statusTone === 'teal' ? 'teal' : 'slate'}>
                   <span className={`status-dot ${status?.ready ? 'ready' : ''}`} /> {statusText}
                 </Tag>
               </div>
@@ -589,7 +587,7 @@ export function BertLab() {
                   </div>
                   <div className="live-bars">
                     {similarityRow('静态向量', '同一个词 = 同一向量', 1.0, 'slate')}
-                    {similarityRow('BERT 上下文', liveResult.layers_used, liveResult.cosine, 'teal')}
+                    {similarityRow('BERT 上下文', liveResult.layers_used, liveResult.cosine, 'strong')}
                   </div>
                 </div>
 

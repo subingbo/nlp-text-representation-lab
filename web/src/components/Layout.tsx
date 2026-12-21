@@ -6,10 +6,10 @@ import { useDemo } from '../context/DemoContext'
 function BrandMark() {
   return (
     <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" className="brand-mark">
-      <rect x="1" y="1" width="30" height="30" rx="9" fill="#17231F" />
-      <path d="M8.5 11.5 L16 20.5 L23.5 11" fill="none" stroke="#7FB3AA" strokeWidth="1.6" strokeLinecap="round" />
-      <circle cx="8.5" cy="11.5" r="3" fill="#7FB3AA" />
-      <circle cx="23.5" cy="11" r="3" fill="#E2C28E" />
+      <rect x="1" y="1" width="30" height="30" rx="9" fill="#0D6B5F" />
+      <path d="M8.5 11.5 L16 20.5 L23.5 11" fill="none" stroke="#BFDCD5" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="8.5" cy="11.5" r="3" fill="#BFDCD5" />
+      <circle cx="23.5" cy="11" r="3" fill="#FFFFFF" />
       <circle cx="16" cy="20.5" r="3.6" fill="#FFFFFF" />
     </svg>
   )

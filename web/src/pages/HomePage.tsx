@@ -1,22 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Check,
-  CircleDot,
-  ClipboardList,
-  FlaskConical,
-  Play,
-  Sparkles,
-  Workflow,
-} from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, CircleDot, ClipboardList } from 'lucide-react'
 import { apiGet, apiPost, errorMessage, formatInt } from '../api'
 import type { Meta, PreprocessResult, WindowResult } from '../types'
 import { CHAPTERS } from '../lib/chapters'
 import { useChapterProgress, useDocumentTitle } from '../hooks'
-import { useDemo } from '../context/DemoContext'
 import { ErrorNote, Loading } from '../components/ui'
 
 const PROBE_EXAMPLES = [
@@ -33,7 +21,6 @@ interface ProbeState {
 export default function HomePage() {
   useDocumentTitle('学习地图')
   const navigate = useNavigate()
-  const { startDemo } = useDemo()
   const { done } = useChapterProgress()
   const [meta, setMeta] = useState<Meta | null>(null)
   const [probeText, setProbeText] = useState(PROBE_EXAMPLES[0])
@@ -244,6 +231,9 @@ export default function HomePage() {
           <div>
             <div className="eyebrow">学习路线</div>
             <h2>一条主线，六个站点</h2>
+            <p className="section-sub">
+              每站先动手，再看右侧讲解；顶栏的“演示模式”会按 9 个讲解点自动切页。
+            </p>
           </div>
           <div className="section-heading-side">
             <span>
@@ -261,72 +251,40 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="stations">
-          {CHAPTERS.map((c) => {
-            const isDone = done.includes(c.id)
-            return (
-              <Link key={c.id} to={`/labs/${c.id}`} className={`station station-${c.accent} ${isDone ? 'is-done' : ''}`}>
-                <div className="station-top">
-                  <span className="station-no">{c.no}</span>
-                  <span className={`station-state ${isDone ? 'done' : ''}`}>
-                    {isDone ? (
-                      <>
-                        <Check size={12} /> 已探索
-                      </>
-                    ) : (
-                      <>
-                        <CircleDot size={11} /> {c.minutes}
-                      </>
-                    )}
+        <div className="roadmap-sheet">
+          <div className="stations">
+            {CHAPTERS.map((c) => {
+              const isDone = done.includes(c.id)
+              return (
+                <Link key={c.id} to={`/labs/${c.id}`} className={`station ${isDone ? 'is-done' : ''}`}>
+                  <div className="station-top">
+                    <span className="station-no">{c.no}</span>
+                    <span className={`station-state ${isDone ? 'done' : ''}`}>
+                      {isDone ? (
+                        <>
+                          <Check size={12} /> 已探索
+                        </>
+                      ) : (
+                        <>
+                          <CircleDot size={11} /> {c.minutes}
+                        </>
+                      )}
+                    </span>
+                  </div>
+                  <h3>{c.short}</h3>
+                  <p>{c.question}</p>
+                  <span className="station-arrow">
+                    进入 <ArrowRight size={14} />
                   </span>
-                </div>
-                <h3>{c.short}</h3>
-                <p>{c.question}</p>
-                <span className="station-arrow">
-                  进入 <ArrowRight size={14} />
-                </span>
-              </Link>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* ------------------------------------------------ 用法 & 演示 */}
-      <section className="home-section home-usage">
-        <div className="usage-grid">
-          <div className="usage-card">
-            <BookOpen size={20} />
-            <h3>自己学：先动手，再看结论</h3>
-            <p>每一站先给可以拖、可以点的实验，右侧讲解卡只保留理解算法必需的内容和公式。</p>
+                </Link>
+              )
+            })}
           </div>
-          <div className="usage-card">
-            <FlaskConical size={20} />
-            <h3>做实验：输入自己的语料</h3>
-            <p>分词、LSA、滑动窗口、负采样都接受自定义输入；还能在浏览器里实时训练一个小型 CBOW / Skip-Gram。</p>
-          </div>
-          <div className="usage-card">
-            <Workflow size={20} />
-            <h3>去展示：一键进入讲解路线</h3>
-            <p>演示模式串联 9 个讲解点，自动切页并在底部给出讲解提示，按 ← / → 就能走完整条主线。</p>
-          </div>
-        </div>
-
-        <div className="demo-banner">
-          <div className="demo-banner-icon">
-            <Sparkles size={22} />
-          </div>
-          <div className="demo-banner-text">
-            <h3>课堂展示？打开演示模式</h3>
-            <p>从开场到随堂自测，9 步串起完整叙事；不需要登录，也不用记下一页在哪里。</p>
-          </div>
-          <button type="button" className="btn btn-dark btn-lg" onClick={startDemo}>
-            <Play size={15} fill="currentColor" /> 开始演示
-          </button>
         </div>
 
         <div className="home-notes">
           <span>
-            <ClipboardList size={15} /> 所有结果来自真实计算：词频、损失、相似度、Huffman 路径都不是写死的展示数字。
+            <ClipboardList size={15} /> 词频、模型、损失、相似度和 Huffman 路径都来自真实计算；进度只保存在本浏览器。
           </span>
           <Link to="/quiz" className="text-link">
             直接去随堂自测 <ArrowRight size={14} />

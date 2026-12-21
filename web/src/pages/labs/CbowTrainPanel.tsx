@@ -315,19 +315,7 @@ export function CbowTrainPanel() {
           showSymbol: losses.length <= 16,
           lineStyle: { color: COLORS.teal, width: 2.2 },
           itemStyle: { color: COLORS.teal, borderColor: '#fff', borderWidth: 1 },
-          areaStyle: {
-            color: {
-              type: 'linear',
-              x: 0,
-              y: 0,
-              x2: 0,
-              y2: 1,
-              colorStops: [
-                { offset: 0, color: 'rgba(14,111,100,0.22)' },
-                { offset: 1, color: 'rgba(14,111,100,0.015)' },
-              ],
-            },
-          },
+          areaStyle: { color: 'rgba(13, 107, 95, 0.08)' },
         },
       ],
     }
@@ -403,7 +391,7 @@ export function CbowTrainPanel() {
         axisLine: { show: true, lineStyle: { color: COLORS.lineStrong } },
         axisTick: { show: false },
         axisLabel: { show: false },
-        splitLine: { lineStyle: { color: '#EEF1EC' } },
+        splitLine: { lineStyle: { color: '#E7EDE8' } },
       },
       yAxis: {
         type: 'value',
@@ -412,7 +400,7 @@ export function CbowTrainPanel() {
         axisLine: { show: false },
         axisTick: { show: false },
         axisLabel: { show: false },
-        splitLine: { lineStyle: { color: '#EEF1EC' } },
+        splitLine: { lineStyle: { color: '#E7EDE8' } },
       },
       series: [
         {

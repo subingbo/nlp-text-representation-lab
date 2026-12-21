@@ -101,7 +101,7 @@ export function PreprocessLab() {
       tooltip: {
         ...tooltipBase,
         trigger: 'axis',
-        axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(14,111,100,0.06)' } },
+        axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(24,35,30,0.04)' } },
         formatter: (params: any) => `${params[0].name}<br/>出现 <b>${params[0].value}</b> 次`,
       },
       xAxis: { type: 'value', max, show: false },
@@ -127,7 +127,7 @@ export function PreprocessLab() {
             fontSize: 11.5,
           },
           showBackground: true,
-          backgroundStyle: { color: '#EEF1EA', borderRadius: 7 },
+          backgroundStyle: { color: '#E7EDE8', borderRadius: 7 },
         },
       ],
     }
@@ -337,7 +337,7 @@ export function PreprocessLab() {
               {removed.length > 0 && (
                 <p className="removed-legend">
                   <i className="dot dot-slate" /> 灰色 = 标点与空白
-                  <i className="dot dot-amber" style={{ marginLeft: 14 }} /> 琥珀色 = 停用词
+                  <i className="dot dot-teal" style={{ marginLeft: 14 }} /> 青绿 = 停用词
                 </p>
               )}
             </div>

@@ -223,8 +223,8 @@ export function LsaLab() {
         inRange: {
           color:
             matrixView === 'tfidf'
-              ? ['#F4F7F2', '#D8ECE6', '#80B9AE', '#0E6F64']
-              : ['#FAF8F2', '#F1DFC0', '#D9A85B', '#BF7A1F'],
+              ? ['#F4F8F6', '#E1F0EB', '#9AC9C0', '#0D6B5F']
+              : ['#F5F7F4', '#E4EBE6', '#B9CBC4', '#5C766D'],
         },
       },
       series: [
@@ -322,8 +322,8 @@ export function LsaLab() {
           smooth: false,
           symbol: 'circle',
           symbolSize: 6,
-          lineStyle: { color: COLORS.amber, width: 2 },
-          itemStyle: { color: COLORS.amber },
+          lineStyle: { color: COLORS.ink, width: 2 },
+          itemStyle: { color: COLORS.ink },
           connectNulls: false,
           z: 4,
         },
@@ -351,19 +351,17 @@ export function LsaLab() {
         isSelected,
         isNeighbor,
         itemStyle: {
-          color: isSelected ? COLORS.amber : isNeighbor ? COLORS.teal : '#8FA39B',
+          color: isSelected ? COLORS.amber : isNeighbor ? COLORS.teal : '#A7B5AE',
           borderColor: isSelected ? '#FFFFFF' : 'transparent',
           borderWidth: isSelected ? 2 : 0,
-          opacity: isSelected || isNeighbor ? 1 : 0.62,
-          shadowBlur: isSelected ? 10 : 0,
-          shadowColor: 'rgba(191,122,31,0.35)',
+          opacity: isSelected || isNeighbor ? 1 : 0.65,
         },
         label: {
           show: showLabel,
           position: 'right',
           distance: 5,
           formatter: c.word,
-          color: isSelected ? '#8A5510' : isNeighbor ? COLORS.tealDeep : COLORS.inkSoft,
+          color: isSelected ? COLORS.amberDeep : isNeighbor ? COLORS.tealDeep : COLORS.inkSoft,
           fontWeight: isSelected || isNeighbor ? 700 : 500,
           fontSize: isSelected ? 13 : 11.5,
           fontFamily: FONT_BODY,

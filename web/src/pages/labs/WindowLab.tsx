@@ -166,7 +166,7 @@ export function WindowLab() {
             { value: c.sg, itemStyle: { color: COLORS.amber, borderRadius: [0, 7, 7, 0] } },
           ],
           showBackground: true,
-          backgroundStyle: { color: '#EEF1EA', borderRadius: 7 },
+          backgroundStyle: { color: '#E7EDE8', borderRadius: 7 },
           label: {
             show: true,
             position: 'right',

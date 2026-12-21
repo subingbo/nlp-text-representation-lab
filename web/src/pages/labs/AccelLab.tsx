@@ -164,13 +164,13 @@ function HuffmanTree({ data, onPick }: { data: HuffData; onPick: (word: string) 
             <path
               d={`M ${e.x1} ${e.y1} C ${e.x1} ${e.midY}, ${e.x2} ${e.midY}, ${e.x2} ${e.y2}`}
               fill="none"
-              stroke={e.path ? COLORS.amber : '#CDD6D0'}
+              stroke={e.path ? COLORS.teal : '#D5DDD7'}
               strokeWidth={e.path ? 2.4 : 1.3}
               strokeLinecap="round"
             />
             {e.path && (
               <g>
-                <circle cx={(e.x1 + e.x2) / 2} cy={e.midY} r={8.5} fill="#FFFFFF" stroke="#E8D4B4" />
+                <circle cx={(e.x1 + e.x2) / 2} cy={e.midY} r={8.5} fill="#FFFFFF" stroke="#BFDCD5" />
                 <text
                   x={(e.x1 + e.x2) / 2}
                   y={e.midY + 3.5}
@@ -178,7 +178,7 @@ function HuffmanTree({ data, onPick }: { data: HuffData; onPick: (word: string) 
                   fontSize="10.5"
                   fontFamily={FONT_NUM}
                   fontWeight={700}
-                  fill={COLORS.amber}
+                  fill={COLORS.teal}
                 >
                   {e.bit}
                 </text>
@@ -201,8 +201,8 @@ function HuffmanTree({ data, onPick }: { data: HuffData; onPick: (word: string) 
                 width={58}
                 height={26}
                 rx={8}
-                fill={n.isPath ? COLORS.amber : '#FFFFFF'}
-                stroke={n.isPath ? COLORS.amber : '#CFD8D2'}
+                fill={n.isPath ? COLORS.teal : '#FFFFFF'}
+                stroke={n.isPath ? COLORS.teal : '#D5DDD7'}
                 strokeWidth={n.isPath ? 1.5 : 1}
               />
               <text
@@ -227,7 +227,7 @@ function HuffmanTree({ data, onPick }: { data: HuffData; onPick: (word: string) 
                 cx={n.x}
                 cy={n.y}
                 r={n.isPath ? 5.2 : 4.2}
-                fill={n.isPath ? COLORS.amber : '#9BAAA4'}
+                fill={n.isPath ? COLORS.teal : '#B3C1BA'}
                 stroke="#FFFFFF"
                 strokeWidth={1.5}
               />
@@ -458,7 +458,7 @@ export function AccelLab() {
         formatter: (params: any[]) => {
           const i = params[0].dataIndex
           const row = rows[i]
-          return `<b>${row.word}</b> · 词频 ${formatInt(row.freq)}<br/>原始占比：<b>${(row.raw_prob * 100).toFixed(2)}%</b><br/>0.75 次方抽样：<b style="color:#F0BE7A">${(row.pow_prob * 100).toFixed(2)}%</b>`
+          return `<b>${row.word}</b> · 词频 ${formatInt(row.freq)}<br/>原始占比：<b>${(row.raw_prob * 100).toFixed(2)}%</b><br/>0.75 次方抽样：<b style="color:#9FD3C9">${(row.pow_prob * 100).toFixed(2)}%</b>`
         },
       },
       xAxis: {
@@ -485,14 +485,14 @@ export function AccelLab() {
           barWidth: 10,
           barGap: '25%',
           data: rows.map((r) => Number((r.raw_prob * 100).toFixed(3))),
-          itemStyle: { color: '#AEBAB4', borderRadius: [0, 5, 5, 0] },
+          itemStyle: { color: '#BECBC4', borderRadius: [0, 5, 5, 0] },
         },
         {
           name: '0.75 次方抽样概率',
           type: 'bar',
           barWidth: 10,
           data: rows.map((r) => Number((r.pow_prob * 100).toFixed(3))),
-          itemStyle: { color: COLORS.amber, borderRadius: [0, 5, 5, 0] },
+          itemStyle: { color: COLORS.teal, borderRadius: [0, 5, 5, 0] },
         },
       ],
     }

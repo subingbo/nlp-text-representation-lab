@@ -183,7 +183,7 @@ export function CbowLab() {
           barWidth: 16,
           data: rows.map((r) => r.prob),
           showBackground: true,
-          backgroundStyle: { color: '#EEF1EA', borderRadius: 8 },
+          backgroundStyle: { color: '#E7EDE8', borderRadius: 8 },
           itemStyle: { color, borderRadius: [0, 8, 8, 0] },
           label: {
             show: true,
@@ -228,7 +228,7 @@ export function CbowLab() {
           barWidth: 14,
           data: rows.map((r) => r.score),
           showBackground: true,
-          backgroundStyle: { color: '#EEF1EA', borderRadius: 7 },
+          backgroundStyle: { color: '#E7EDE8', borderRadius: 7 },
           itemStyle: { color: nbModel === 'cbow' ? COLORS.teal : COLORS.amber, borderRadius: [0, 7, 7, 0] },
           label: {
             show: true,

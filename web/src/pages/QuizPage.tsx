@@ -256,7 +256,7 @@ export default function QuizPage() {
             <div className="eyebrow">随堂自测 · 完成</div>
             <h1>这一轮，你答对了 {correctCount} / {total} 题</h1>
             <div className="quiz-result-main">
-              <div className="score-ring" style={{ background: `conic-gradient(${pct === 100 ? '#0E6F64' : pct >= 75 ? '#0E6F64' : pct >= 50 ? '#BF7A1F' : '#B84A5E'} ${pct * 3.6}deg, #E9EDE6 0deg)` }}>
+              <div className="score-ring">
                 <div className="score-ring-inner">
                   <b>{pct}%</b>
                   <span>正确率</span>

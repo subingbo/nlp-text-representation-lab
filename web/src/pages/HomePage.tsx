@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Check, CircleDot, ClipboardList } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, ClipboardList } from 'lucide-react'
 import { apiGet, apiPost, errorMessage, formatInt } from '../api'
 import type { Meta, PreprocessResult, WindowResult } from '../types'
 import { CHAPTERS } from '../lib/chapters'
@@ -80,13 +80,13 @@ export default function HomePage() {
   const nextChapter = CHAPTERS.find((c) => !done.includes(c.id))
   const progressCount = CHAPTERS.filter((c) => done.includes(c.id)).length
 
-  const bringToWindowLab = () => {
+  const useSentenceForLab = () => {
     try {
       sessionStorage.setItem('cijian_work_sentence', probeText.trim())
     } catch {
       /* ignore */
     }
-    navigate('/labs/window')
+    navigate('/labs/preprocess')
   }
 
   return (
@@ -94,21 +94,18 @@ export default function HomePage() {
       {/* ------------------------------------------------ Hero */}
       <section className="hero">
         <div className="hero-copy">
-          <div className="eyebrow">自然语言处理 · 文本表示</div>
-          <h1 className="hero-title">
-            意义，藏在词与词的
-            <span className="hero-mark">相邻</span>之间。
-          </h1>
+          <div className="eyebrow">自然语言处理课程实验 · 文本表示</div>
+          <h1 className="hero-title">输入一句话，看懂文本表示</h1>
           <p className="hero-lead">
-            从一句话出发，亲手把文本变成向量：看窗口怎样滑动、矩阵怎样分解、CBOW 与 Skip-Gram
-            怎样从上下文里学出词义，最后看 BERT 如何让同一个词在不同句子里“换一副面孔”。
+            按顺序查看一句话怎样变成词、怎样切出上下文窗口，以及 LSA、CBOW / Skip-Gram 和
+            BERT 分别会得到什么结果。所有计算由本地后端实时完成。
           </p>
           <div className="hero-actions">
             <Link to="/labs/preprocess" className="btn btn-primary btn-lg">
-              进入互动课堂 <ArrowRight size={17} />
+              从第 1 步开始 <ArrowRight size={16} />
             </Link>
-            <a href="#roadmap" className="btn btn-ghost btn-lg">
-              查看学习路线
+            <a href="#labs-list" className="btn btn-ghost btn-lg">
+              查看 6 个实验
             </a>
           </div>
           <div className="hero-facts" aria-label="语料与模型信息">
@@ -136,11 +133,11 @@ export default function HomePage() {
         <div className="probe-card">
           <div className="probe-head">
             <div>
-              <div className="eyebrow">一句话探针</div>
-              <h2>输入一句话，先看第一步</h2>
+              <div className="eyebrow">快速试一句</div>
+              <h2>先看分词与窗口结果</h2>
             </div>
             <span className="live-pill">
-              <span className="live-dot" /> 实时后端计算
+              <span className="live-dot" /> 后端实时计算
             </span>
           </div>
 
@@ -217,35 +214,35 @@ export default function HomePage() {
           </div>
 
           <div className="probe-foot">
-            <span>窗口 w=2 只是开始，后面还可以调大、换模型、自己训练。</span>
-            <button type="button" className="text-link" onClick={bringToWindowLab} disabled={!probe}>
-              带进窗口实验 <ArrowUpRight size={14} />
+            <span>这里先展示分词和 w=2 的窗口结果，完整过程在第 1 步。</span>
+            <button type="button" className="text-link" onClick={useSentenceForLab} disabled={!probe}>
+              用这句话做实验 <ArrowUpRight size={14} />
             </button>
           </div>
         </div>
       </section>
 
       {/* ------------------------------------------------ Roadmap */}
-      <section className="home-section" id="roadmap">
+      <section className="home-section" id="labs-list">
         <div className="section-heading">
           <div>
-            <div className="eyebrow">学习路线</div>
-            <h2>一条主线，六个站点</h2>
+            <div className="eyebrow">实验列表</div>
+            <h2>按顺序完成 6 个实验</h2>
             <p className="section-sub">
-              每站先动手，再看右侧讲解；顶栏的“演示模式”会按 9 个讲解点自动切页。
+              建议从 01 做到 06。每个实验页顶部都有“怎么操作”提示；也可以用顶栏的“演示模式”自动切页查看讲解。
             </p>
           </div>
           <div className="section-heading-side">
             <span>
-              已探索 <b>{progressCount}</b> / {CHAPTERS.length} 站
+              已完成 <b>{progressCount}</b> / {CHAPTERS.length}
             </span>
             {nextChapter ? (
               <Link to={`/labs/${nextChapter.id}`} className="text-link">
-                {progressCount > 0 ? `继续第 ${nextChapter.no} 站` : '从第 01 站开始'} <ArrowRight size={14} />
+                {progressCount > 0 ? `继续第 ${nextChapter.no} 个实验` : '从第 01 个实验开始'} <ArrowRight size={14} />
               </Link>
             ) : (
               <span className="all-done">
-                <Check size={14} /> 六站全部完成，去做随堂自测吧
+                <Check size={14} /> 6 个实验都已完成，可以做随堂自测了
               </span>
             )}
           </div>
@@ -259,22 +256,16 @@ export default function HomePage() {
                 <Link key={c.id} to={`/labs/${c.id}`} className={`station ${isDone ? 'is-done' : ''}`}>
                   <div className="station-top">
                     <span className="station-no">{c.no}</span>
-                    <span className={`station-state ${isDone ? 'done' : ''}`}>
-                      {isDone ? (
-                        <>
-                          <Check size={12} /> 已探索
-                        </>
-                      ) : (
-                        <>
-                          <CircleDot size={11} /> {c.minutes}
-                        </>
-                      )}
-                    </span>
+                    {isDone && (
+                      <span className="station-state done">
+                        <Check size={12} /> 已完成
+                      </span>
+                    )}
                   </div>
                   <h3>{c.short}</h3>
-                  <p>{c.question}</p>
+                  <p>{c.description}</p>
                   <span className="station-arrow">
-                    进入 <ArrowRight size={14} />
+                    进入实验 <ArrowRight size={14} />
                   </span>
                 </Link>
               )
@@ -284,7 +275,7 @@ export default function HomePage() {
 
         <div className="home-notes">
           <span>
-            <ClipboardList size={15} /> 词频、模型、损失、相似度和 Huffman 路径都来自真实计算；进度只保存在本浏览器。
+            <ClipboardList size={15} /> 词频、模型、损失、相似度等结果均由后端真实计算；学习进度只保存在本浏览器。
           </span>
           <Link to="/quiz" className="text-link">
             直接去随堂自测 <ArrowRight size={14} />

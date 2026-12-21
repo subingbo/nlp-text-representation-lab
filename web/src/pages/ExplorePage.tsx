@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeftRight, ArrowRight, Info, Map as MapIcon, Search } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, Info, Search } from 'lucide-react'
 import { apiGet, apiPost, errorMessage, format3, formatInt } from '../api'
 import type { Meta, Neighbor, SpaceData } from '../types'
 import { useDocumentTitle } from '../hooks'
@@ -312,24 +312,19 @@ export default function ExplorePage() {
     <div className="explore-page">
       <div className="lab-heading explore-heading">
         <div className="lab-heading-text">
-          <div className="eyebrow">综合探索 · 把词放进一张地图</div>
-          <h1>近邻、相似度与模型差异，一眼看懂</h1>
-          <p>在二维地图上点击任意词，看看三种静态表示各自认为谁和它最像；再输入一对词，并排比较 CBOW、Skip-Gram 和 LSA 给出的答案。</p>
+          <div className="eyebrow">综合探索</div>
+          <h1>词向量地图与模型对比</h1>
+          <p>点击词查看 CBOW、Skip-Gram、LSA 给出的近邻；也可以输入两个词，对比三个模型的余弦相似度。</p>
         </div>
         <div className="explore-heading-note">
           <Info size={15} />
-          <span>地图只负责展示二维投影；近邻与相似度都由模型真实计算。无需登录。</span>
+          <span>地图显示的是二维投影；近邻与相似度由模型实时计算。</span>
         </div>
       </div>
 
       <Panel
-        eyebrow="词向量地图"
-        title={
-          <span className="inline-title">
-            <MapIcon size={18} /> {MODEL_LABEL[model]} 的二维语义地图
-          </span>
-        }
-        hint="琥珀色 = 当前选中的词，青色 = 它在这一模型下的近邻。点击地图上的点、搜索词，或点下方的推荐词都可以切换。"
+        title={`${MODEL_LABEL[model]} 的二维词向量地图`}
+        hint="黄色是当前词，绿色是它在当前模型下的近邻；点击地图、输入词语或点推荐词都可以切换。"
         action={
           <div className="map-actions">
             <Segmented
@@ -474,9 +469,8 @@ export default function ExplorePage() {
       </Panel>
 
       <Panel
-        eyebrow="跨模型对比"
-        title="同一对词，三种静态表示各打多少分？"
-        hint="输入任意两个词，并排看 LSA、CBOW、Skip-Gram 的余弦相似度与各自近邻；不在词表里的词会明确标出。"
+        title="对比两个词在不同模型里的相似度"
+        hint="输入任意两个词，查看 LSA、CBOW、Skip-Gram 的余弦相似度与近邻；不在词表里的词会明确标出。"
       >
         <form
           className="compare-form"
@@ -576,13 +570,12 @@ export default function ExplorePage() {
           </div>
         )}
         <p className="panel-footnote">
-          相似度是在各自模型的空间里独立计算的，数值不能跨模型直接比较“谁更对”；但它们对同一对词的相对判断可以互相印证。想要动态词向量，请回到第 06 站看 BERT。
+          相似度是在各自模型的空间里独立计算的，数值不能跨模型直接比较“谁更对”，但对同一对词的相对判断可以互相参考。动态词向量请看实验 06（BERT）。
         </p>
       </Panel>
 
       <div className="model-profiles">
         <div className="model-profile">
-          <span className="eyebrow">模型档案 · 01</span>
           <h3>CBOW</h3>
           <p>上下文平均 → 预测中心词；训练快，对高频词更稳定。</p>
           <div className="profile-facts">
@@ -601,7 +594,6 @@ export default function ExplorePage() {
           </div>
         </div>
         <div className="model-profile">
-          <span className="eyebrow">模型档案 · 02</span>
           <h3>Skip-Gram</h3>
           <p>中心词 → 逐个预测上下文词；样本更多，低频词训练更充分。</p>
           <div className="profile-facts">
@@ -620,7 +612,6 @@ export default function ExplorePage() {
           </div>
         </div>
         <div className="model-profile">
-          <span className="eyebrow">模型档案 · 03</span>
           <h3>LSA</h3>
           <p>词-文档 TF-IDF 矩阵做 SVD 分解，取潜在语义坐标；一个词仍只有一个固定向量。</p>
           <div className="profile-facts">
@@ -632,9 +623,8 @@ export default function ExplorePage() {
           </div>
         </div>
         <div className="model-profile model-profile-note">
-          <span className="eyebrow">动态对照 · BERT</span>
-          <h3>不在这张地图上，但值得记住</h3>
-          <p>BERT 的向量取决于整句话的上下文，同一个词在不同句子里不一样，所以它没有“一个词一个固定近邻”的查表方式。去第 06 站直接比较句子。</p>
+          <h3>BERT（动态向量）</h3>
+          <p>BERT 的向量取决于整句话的上下文，同一个词在不同句子里不一样，所以不能像静态词向量那样按“一个词一个固定近邻”来查。去实验 06 可以直接比较句子。</p>
         </div>
       </div>
     </div>

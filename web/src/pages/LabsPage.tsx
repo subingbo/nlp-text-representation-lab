@@ -21,7 +21,7 @@ const LABS: Record<string, () => JSX.Element> = {
 export default function LabsPage() {
   const { chapter } = useParams<{ chapter: string }>()
   const meta = getChapter(chapter)
-  useDocumentTitle(meta ? `第 ${meta.no} 站 · ${meta.short}` : '互动课堂')
+  useDocumentTitle(meta ? `实验 ${meta.no} · ${meta.short}` : '互动课堂')
   const { done, toggle } = useChapterProgress()
 
   if (!meta) return <Navigate to="/labs/preprocess" replace />
@@ -36,10 +36,10 @@ export default function LabsPage() {
       <div className="lab-heading">
         <div className="lab-heading-text">
           <div className="eyebrow">
-            互动课堂 · 第 {meta.no} 站 / 共 {String(CHAPTERS.length).padStart(2, '0')} 站
+            文本表示实验 · 实验 {meta.no} / {CHAPTERS.length}
           </div>
           <h1>{meta.title}</h1>
-          <p>{meta.question}</p>
+          <p>{meta.description}</p>
         </div>
         <button
           type="button"
@@ -48,7 +48,7 @@ export default function LabsPage() {
           aria-pressed={isDone}
         >
           {isDone ? <CircleCheck size={15} /> : <Circle size={15} />}
-          {isDone ? '已探索 · 点击取消' : '标记本页已探索'}
+          {isDone ? '已完成 · 点击取消' : '标记为已完成'}
         </button>
       </div>
 
@@ -72,7 +72,7 @@ export default function LabsPage() {
           <Link to={`/labs/${prev.id}`} className="pager-link pager-prev">
             <ArrowLeft size={16} />
             <span>
-              <em>上一站 · {prev.no}</em>
+              <em>上一个实验 · {prev.no}</em>
               {prev.title}
             </span>
           </Link>
@@ -82,7 +82,7 @@ export default function LabsPage() {
         {next ? (
           <Link to={`/labs/${next.id}`} className="pager-link pager-next">
             <span>
-              <em>下一站 · {next.no}</em>
+              <em>下一个实验 · {next.no}</em>
               {next.title}
             </span>
             <ArrowRight size={16} />
@@ -91,7 +91,7 @@ export default function LabsPage() {
           <Link to="/explore" className="pager-link pager-next">
             <span>
               <em>下一步</em>
-              去向量探索自由对比
+              去综合探索做模型对比
             </span>
             <ArrowRight size={16} />
           </Link>

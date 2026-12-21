@@ -42,10 +42,10 @@ def main() -> None:
     url = f"http://{host}:{port}"
 
     if not os.path.exists(os.path.join("web", "dist", "index.html")):
-        print("[词间] 还没有找到 web/dist。请先在 web/ 目录执行 npm install && npm run build，或直接双击 start.bat。")
+        print("[文本表示实验台] 还没有找到 web/dist。请先在 web/ 目录执行 npm install && npm run build，或直接双击 start.bat。")
 
     print("=" * 62)
-    print("  词间 · 文本表示互动实验室")
+    print("  文本表示实验台 · NLP 课程实验")
     print(f"  浏览器访问：{url}")
     print("  按 Ctrl + C 停止服务")
     print("=" * 62)

@@ -9,7 +9,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.1.0",
     "echarts": "^5.5.1",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",

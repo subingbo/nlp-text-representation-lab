@@ -187,9 +187,9 @@ export function WindowLab() {
     <LabColumns
       notes={
         <SideNote
-          eyebrow="讲解卡 · 02"
-          title="窗口：把“邻居”变成训练数据"
-          footer={<span>课堂小技巧：把 w 拖到 5 再拖回 1，边界词的变化最能说明“窗口会截断”。</span>}
+          eyebrow="原理说明"
+          title="上下文窗口与训练样本"
+          footer={<span>可以试：把 w 拖到 5 再拖回 1，比较句首、句尾和中间位置的上下文数量。</span>}
         >
           <p>
             “分布假设”说：<b>经常出现在相似上下文里的词，意思往往相近</b>。滑动窗口负责把这句话变成可以训练的样本。
@@ -216,9 +216,8 @@ export function WindowLab() {
       }
     >
       <Panel
-        eyebrow="第一步 · 选一句"
-        title="选一句语料例句，或者换成你自己的话"
-        hint="语料例句来自《西游记》分词结果；自定义句子会先经过分词和停用词过滤。"
+        title="选择例句"
+        hint="点一个例句，或在下方粘贴自己的句子后点“使用这句”。自定义句子会先经过分词和停用词过滤。"
       >
         <div className="chip-row">
           <span className="control-label">语料例句</span>
@@ -257,9 +256,8 @@ export function WindowLab() {
       </Panel>
 
       <Panel
-        eyebrow="第二步 · 框出上下文"
-        title="点一个词当中心词，再拖动窗口大小 w"
-        hint="琥珀色是中心词，青色是被窗口框进来的上下文词，灰色是窗口外的词。"
+        title="设置中心词和窗口大小"
+        hint="点句子里的任意词设为中心词，再拖动 w；黄色是中心词，绿色是窗口内的上下文，灰色在窗口外。"
         action={
           <button
             type="button"
@@ -364,9 +362,8 @@ export function WindowLab() {
 
       {r && (
         <Panel
-          eyebrow="第三步 · 同一窗口，两种样本"
-          title="CBOW 多对一，Skip-Gram 一对多"
-          hint="窗口完全一样，区别只在“谁预测谁”。点击上方句子里的其他词，这里会同步变化。"
+          title="查看 CBOW / Skip-Gram 样本"
+          hint="窗口相同，两者的样本构造方式不同：CBOW 用上下文预测中心词，Skip-Gram 用中心词预测每个上下文词。点上面的词会同步更新。"
         >
           <div className={refreshing ? 'is-refreshing' : ''}>
             <div className="pair-grid">
@@ -458,9 +455,8 @@ export function WindowLab() {
 
       {r && (
         <Panel
-          eyebrow="第四步 · 扫一遍整句"
-          title="每个位置都当一次中心词"
-          hint="每一行是以该位置的词为中心时的窗口覆盖范围；高亮行就是当前选中的中心词，点击任意行也能切换。"
+          title="整句每个位置的窗口"
+          hint="每行是以该位置的词为中心时的覆盖范围；高亮行是当前中心词，点击任意行可以切换。"
         >
           <div className={refreshing ? 'is-refreshing' : ''}>
             <div className="scan-list">

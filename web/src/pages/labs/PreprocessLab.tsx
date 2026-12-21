@@ -24,6 +24,7 @@ export function PreprocessLab() {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const seqRef = useRef(0)
+  const didInit = useRef(false)
   const chartRef = useRef<EChartHandle>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -54,7 +55,19 @@ export function PreprocessLab() {
   )
 
   useEffect(() => {
-    analyze(DEFAULT_TEXT, { keepStop: false, keepPunct: false })
+    if (didInit.current) return
+    didInit.current = true
+    // 从首页“用这句话做实验”带过来的句子优先；其余情况使用默认示例
+    let incoming = ''
+    try {
+      incoming = sessionStorage.getItem('cijian_work_sentence') || ''
+      if (incoming) sessionStorage.removeItem('cijian_work_sentence')
+    } catch {
+      /* ignore */
+    }
+    const text = incoming.trim() || DEFAULT_TEXT
+    if (incoming.trim()) setInput(text)
+    analyze(text, { keepStop: false, keepPunct: false })
     // 仅首次加载执行
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -140,8 +153,8 @@ export function PreprocessLab() {
     <LabColumns
       notes={
         <SideNote
-          eyebrow="讲解卡 · 01"
-          title="先分词，才谈得上表示"
+          eyebrow="原理说明"
+          title="分词与预处理"
           footer={
             <span>
               观察点：打开“保留停用词”再处理一次，看看词表大小和后续窗口里的上下文发生了什么变化。
@@ -173,9 +186,8 @@ export function PreprocessLab() {
       }
     >
       <Panel
-        eyebrow="第一步 · 输入"
-        title="把一句话交给后端处理"
-        hint="输入自己的句子，或者上传一个小的 .txt 文件；切换选项会立刻重新计算。"
+        title="输入文本"
+        hint="输入一句话或一小段中文，也可以上传 .txt 文件；切换选项会重新计算。"
         action={
           <button
             type="button"
@@ -258,7 +270,7 @@ export function PreprocessLab() {
         {error && <ErrorNote message={error} onRetry={() => analyze(input)} />}
       </Panel>
 
-      <Panel eyebrow="第二步 · 处理过程" title="从原文到词元" hint={result ? result.text : '处理结果会依次出现在这里'}>
+      <Panel title="处理结果" hint="按“原文 → 分句 → 分词 → 过滤 → 词表”的顺序展示。">
         {loading && !result && <Loading label="正在分句、分词并统计词频…" />}
         {result && (
           <div className={loading ? 'is-refreshing' : ''}>
@@ -347,9 +359,8 @@ export function PreprocessLab() {
 
       {hasResult && result && result.top_words.length > 0 && (
         <Panel
-          eyebrow="第三步 · 词频"
-          title="这段话里，哪些词出现得最多？"
-          hint="词频决定了很多后续细节：词表大小、低频词是否被过滤、负采样时谁更常被抽到。"
+          title="词频统计"
+          hint="这段话里出现次数最多的词。词频会影响后面的词表、窗口和负采样。"
           action={<ExportButton onClick={() => chartRef.current?.exportPng('词频统计')} />}
         >
           <div className={loading ? 'is-refreshing' : ''}>

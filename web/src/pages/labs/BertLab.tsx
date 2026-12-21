@@ -348,8 +348,8 @@ export function BertLab() {
     <LabColumns
       notes={
         <SideNote
-          eyebrow="讲解卡 · 06"
-          title="从“一个词一行”到“一个词一处向量”"
+          eyebrow="原理说明"
+          title="静态向量与 BERT 动态向量"
           footer={<span>注意：相似度不是“同义/不同义”的分类概率。要看语义是否真的变化，最好配一句同义对照句，或换目标词做对照。</span>}
         >
           <p>
@@ -377,9 +377,8 @@ export function BertLab() {
       }
     >
       <Panel
-        eyebrow="一词多义实验室"
-        title="同一个词，换了句子，向量还是同一个吗？"
-        hint="预置实验来自本地 BERT 的真实运行结果；切到“实时输入”，可以现场计算任意两句里同一个词的上下文相似度。"
+        title="静态词向量与 BERT 的相似度对比"
+        hint="先看预置的三组多义词实验；也可以切到“实时输入两句话”，计算任意两句里同一个词的上下文相似度。"
         action={
           <Segmented
             size="sm"

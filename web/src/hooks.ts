@@ -44,9 +44,9 @@ export function useDebouncedValue<T>(value: T, delay = 220): T {
 
 export function useDocumentTitle(title: string) {
   useEffect(() => {
-    document.title = `${title} · 词间`
+    document.title = `${title} · 文本表示实验台`
     return () => {
-      document.title = '词间 · 文本表示互动实验室'
+      document.title = '文本表示实验台 · NLP 课程实验'
     }
   }, [title])
 }

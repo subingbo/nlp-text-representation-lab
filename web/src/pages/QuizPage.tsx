@@ -253,8 +253,8 @@ export default function QuizPage() {
       <div className="quiz-page">
         <div className="quiz-shell">
           <div className="quiz-result-card">
-            <div className="eyebrow">随堂自测 · 完成</div>
-            <h1>这一轮，你答对了 {correctCount} / {total} 题</h1>
+            <div className="eyebrow">自测结果</div>
+            <h1>答对了 {correctCount} / {total} 题</h1>
             <div className="quiz-result-main">
               <div className="score-ring">
                 <div className="score-ring-inner">
@@ -302,7 +302,7 @@ export default function QuizPage() {
             </div>
             {wrongTags.length > 0 && (
               <p className="quiz-tip">
-                <Lightbulb size={15} /> 需要回看的站点：{Array.from(new Set(wrongTags)).join('、')}。上一次错题不会保留，再来一轮会生成新的计算数字。
+                <Lightbulb size={15} /> 需要回看的实验：{Array.from(new Set(wrongTags)).join('、')}。错题不会保留，再来一轮会生成新的计算数字。
               </p>
             )}
           </div>
@@ -319,9 +319,9 @@ export default function QuizPage() {
       <div className="quiz-shell">
         <div className="quiz-intro">
           <div>
-            <div className="eyebrow">随堂自测 · 8 题</div>
-            <h1>做完这 8 题，检查自己是不是真的懂了</h1>
-            <p>6 道概念题 + 2 道随机计算题。选完立刻出解析；计算题的数字每一轮都会变，不能靠背答案。</p>
+            <div className="eyebrow">随堂自测</div>
+            <h1>文本表示练习：8 道题</h1>
+            <p>6 道概念题 + 2 道随机计算题。选完立即显示答案和解析；计算题的数字每一轮都会重新生成。</p>
           </div>
           <div className="quiz-best">
             <Trophy size={16} />

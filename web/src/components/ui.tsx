@@ -77,7 +77,6 @@ export const EChart = forwardRef<EChartHandle, EChartProps>(function EChart(
 // 通用展示组件
 // ---------------------------------------------------------------------------
 export function Panel({
-  eyebrow,
   title,
   hint,
   action,
@@ -85,6 +84,7 @@ export function Panel({
   className = '',
   id,
 }: {
+  /** 保留字段以兼容调用，不再渲染小标题式的 eyebrow，避免重复层级 */
   eyebrow?: string
   title?: ReactNode
   hint?: ReactNode
@@ -95,10 +95,9 @@ export function Panel({
 }) {
   return (
     <section id={id} className={`panel ${className}`}>
-      {(title || eyebrow || action) && (
+      {(title || action) && (
         <header className="panel-head">
           <div className="panel-head-text">
-            {eyebrow && <div className="eyebrow">{eyebrow}</div>}
             {title && <h3 className="panel-title">{title}</h3>}
             {hint && <p className="panel-hint">{hint}</p>}
           </div>
@@ -185,11 +184,11 @@ export function Formula({ children, label }: { children: ReactNode; label?: stri
 }
 
 export function SideNote({
-  eyebrow = '讲解卡',
   title,
   children,
   footer,
 }: {
+  /** 保留字段以兼容调用；侧栏统一显示“原理说明” */
   eyebrow?: string
   title: string
   children: ReactNode
@@ -197,7 +196,7 @@ export function SideNote({
 }) {
   return (
     <aside className="side-note">
-      <div className="eyebrow">{eyebrow}</div>
+      <div className="side-note-label">原理说明</div>
       <h2>{title}</h2>
       <div className="side-note-body">{children}</div>
       {footer && <div className="side-note-footer">{footer}</div>}

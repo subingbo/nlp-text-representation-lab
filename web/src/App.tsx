@@ -10,7 +10,7 @@ function NotFound() {
     <div className="not-found">
       <div className="eyebrow">404</div>
       <h1>这个页面不在学习地图上</h1>
-      <p>可能是链接写错了。回到学习地图，从六个站点里挑一个继续。</p>
+      <p>可能是链接写错了。回到首页，从 6 个实验里挑一个继续。</p>
       <Link to="/" className="btn btn-primary btn-lg">
         回到学习地图
       </Link>

@@ -427,8 +427,8 @@ export function LsaLab() {
     <LabColumns
       notes={
         <SideNote
-          eyebrow="讲解卡 · 03"
-          title="LSA：让“同义”在矩阵里靠近"
+          eyebrow="原理说明"
+          title="LSA 潜在语义分析"
           footer={<span>可以对比：LSA 用全局共现和 SVD 得到静态向量；后面的 CBOW / Skip-Gram 则用局部窗口直接学习向量。</span>}
         >
           <p>
@@ -456,9 +456,8 @@ export function LsaLab() {
       }
     >
       <Panel
-        eyebrow="第一步 · 构造词-文档矩阵"
-        title="词在文档里出现多少次？"
-        hint="默认使用《西游记》语料按顺序切出的 80 个片段；也可以切到“自定义文档”，每行写一篇文档。"
+        title="词-文档矩阵"
+        hint="默认使用《西游记》语料切出的 80 个片段；也可以切到“自定义文档”，每行写一篇。"
         action={
           <Segmented
             size="sm"
@@ -543,9 +542,8 @@ export function LsaLab() {
 
       {p && (
         <Panel
-          eyebrow="第二步 · SVD 降维"
-          title="保留多少潜在语义？拖动 k 试试"
-          hint="柱子是奇异值 σ（越大越重要），折线是累计解释方差。k 表示只保留前 k 个维度。"
+          title="SVD 降维：调整保留维度 k"
+          hint="柱状图是奇异值，折线是累计解释方差；拖动 k 观察两者和重构误差的变化。"
         >
           <div className={busy ? 'is-refreshing' : ''}>
             <div className="slider-row">
@@ -581,7 +579,7 @@ export function LsaLab() {
                 <EChart ref={svdRef} option={svdOption} height={288} />
               </div>
               <div className="insight-card">
-                <div className="eyebrow">当前 k = {p.k} 的效果</div>
+                <div className="eyebrow">当前 k = {p.k} 的结果</div>
                 <div className="big-metric">
                   <b>{(p.explained_total * 100).toFixed(1)}%</b>
                   <span>累计解释方差</span>
@@ -617,9 +615,8 @@ export function LsaLab() {
 
       {p && (
         <Panel
-          eyebrow="第三步 · 查询潜在语义"
-          title="在地图上找近邻，或者输入一句话"
-          hint="点击散点可以直接查询该词的近邻。颜色：琥珀色 = 当前词，青色 = 它的近邻。"
+          title="查询相似词或最相似的文档"
+          hint="点击散点查询该词；右侧可以切换“查词语 / 查句子”。黄色是当前词，绿色是近邻。"
         >
           <div className={busy ? 'is-refreshing' : ''}>
             <div className="lsa-query-grid">

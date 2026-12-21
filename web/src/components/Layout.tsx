@@ -3,18 +3,6 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
 import { useDemo } from '../context/DemoContext'
 
-function BrandMark() {
-  return (
-    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" className="brand-mark">
-      <rect x="1" y="1" width="30" height="30" rx="9" fill="#0D6B5F" />
-      <path d="M8.5 11.5 L16 20.5 L23.5 11" fill="none" stroke="#BFDCD5" strokeWidth="1.6" strokeLinecap="round" />
-      <circle cx="8.5" cy="11.5" r="3" fill="#BFDCD5" />
-      <circle cx="23.5" cy="11" r="3" fill="#FFFFFF" />
-      <circle cx="16" cy="20.5" r="3.6" fill="#FFFFFF" />
-    </svg>
-  )
-}
-
 function Header() {
   const { active, startDemo } = useDemo()
   const location = useLocation()
@@ -22,11 +10,13 @@ function Header() {
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <Link to="/" className="brand" aria-label="词间 首页">
-          <BrandMark />
+        <Link to="/" className="brand" aria-label="文本表示实验台 首页">
+          <span className="brand-badge" aria-hidden="true">
+            词
+          </span>
           <span className="brand-text">
-            <span className="brand-name">词间</span>
-            <span className="brand-sub">文本表示实验室</span>
+            <span className="brand-name">文本表示实验台</span>
+            <span className="brand-sub">NLP 课程实验</span>
           </span>
         </Link>
 
@@ -58,8 +48,8 @@ function Footer() {
     <footer className="site-footer">
       <div className="site-footer-inner">
         <div>
-          <strong>词间 · 文本表示互动实验室</strong>
-          <span>自然语言处理课程大作业 · 无需登录，学习进度只保存在本浏览器</span>
+          <strong>文本表示实验台 · 自然语言处理课程实验</strong>
+          <span>无需登录，学习进度只保存在本浏览器</span>
         </div>
         <div className="footer-meta">
           语料：《西游记》公版文本 · CBOW / Skip-Gram 本地真实训练 · BERT 本地推理 · 无外部 CDN

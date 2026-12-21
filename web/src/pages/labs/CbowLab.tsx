@@ -252,9 +252,9 @@ export function CbowLab() {
     <LabColumns
       notes={
         <SideNote
-          eyebrow="讲解卡 · 04"
-          title="CBOW 与 Skip-Gram：同一窗口，两种视角"
-          footer={<span>观察点：点击「那唐僧」「睡不著」等词，Skip-Gram 会提示未登录词；换回高亮词再比较两种预测方向。</span>}
+          eyebrow="原理说明"
+          title="CBOW 与 Skip-Gram"
+          footer={<span>可以试：点在词表里的词（如“八戒”“沙僧”）对比两种预测；点到未登录词时，页面会提示原因。</span>}
         >
           <p>
             两者都在做同一件事：用共现关系学习词向量。词向量就是输入矩阵里对应的一行，所以训练完成后，<b>一个词只有一个固定向量</b>——这就是“静态词向量”。
@@ -298,9 +298,8 @@ export function CbowLab() {
       }
     >
       <Panel
-        eyebrow="第一步 · 用预训练模型做一次预测"
-        title="点一个词，看两种模型分别怎么猜"
-        hint="句子里的每个词都可以点。切换 CBOW / Skip-Gram，流程和预测结果会一起变化。"
+        title="用例句查看预测结果"
+        hint="点句子里的任意词切换中心词；右上角切换 CBOW / Skip-Gram，下面的流程和预测会同步更新。"
         action={
           <Segmented
             size="sm"
@@ -500,9 +499,8 @@ export function CbowLab() {
       </Panel>
 
       <Panel
-        eyebrow="第二步 · 词向量望远镜"
-        title="训练完之后，词向量里藏着什么？"
-        hint="选一个词，看看在 128 维空间里离它最近的词是谁。相似度是余弦相似度，取值越接近 1 越相近。"
+        title="查询词向量的近邻"
+        hint="输入一个词，查看预训练模型里与它余弦相似度最高的 8 个词；相似度越接近 1 越相近。"
       >
         <form className="neighbor-toolbar" onSubmit={submitNeighbor}>
           <Segmented

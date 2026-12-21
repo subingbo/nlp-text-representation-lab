@@ -505,8 +505,8 @@ export function AccelLab() {
     <LabColumns
       notes={
         <SideNote
-          eyebrow="讲解卡 · 05"
-          title="为什么大词表也训得动？"
+          eyebrow="原理说明"
+          title="负采样与层次 Softmax"
           footer={<span>注意区分：演示树只取 16 个词现场建树，用于看清结构；全词表统计才是 4,183 个词完整 Huffman 树的真实数值。</span>}
         >
           <p>
@@ -532,9 +532,8 @@ export function AccelLab() {
     >
       {/* ------------------------------------------------ 计算量 */}
       <Panel
-        eyebrow="第一步 · 算一笔账"
-        title="每处理一个样本，要做多少次计算？"
-        hint="拖动词表大小 V 和负样本数 K，对比三种输出层做法。柱形按线性比例绘制，所以后两根会短到几乎看不见——这正是差距。"
+        title="三种方法的计算量对比"
+        hint="拖动 V 和 K，比较每个训练样本的计算次数。柱形按线性比例绘制，后两根会短到几乎看不见。"
       >
         <div className="accel-sliders">
           <div className="slider-block">
@@ -641,9 +640,8 @@ export function AccelLab() {
 
       {/* ------------------------------------------------ Huffman 树 */}
       <Panel
-        eyebrow="第二步 · 层次 Softmax"
-        title="Huffman 树：高频词走近路，低频词走远路"
-        hint="把词频当权重，每次合并最小的两棵树。点树叶（或下方词签）看它从根到叶的 0/1 路径。"
+        title="Huffman 树与路径长度"
+        hint="按词频构建 Huffman 树，高频词离根更近。点树上的词或下方词签，查看从根到叶子的 0/1 路径。"
         action={
           <div className="panel-action-stack">
             <Segmented
@@ -811,9 +809,8 @@ export function AccelLab() {
 
       {/* ------------------------------------------------ 负采样计算 */}
       <Panel
-        eyebrow="第三步 · 负采样"
-        title="抽 K 个负样本，用真实权重算一次损失"
-        hint="中心词 / 上下文来自输入，负样本按 f(w)^0.75 随机抽取；所有得分和损失都由预训练模型权重真实计算。"
+        title="负采样损失计算"
+        hint="正样本和负样本得分由预训练权重直接计算；点“换一组负样本”可以重新抽样。"
       >
         <div className="neg-form">
           <div className="config-block">
@@ -981,9 +978,8 @@ export function AccelLab() {
       {/* ------------------------------------------------ 0.75 分布 */}
       {nsTable.length > 0 && (
         <Panel
-          eyebrow="第四步 · 抽样分布"
-          title="为什么负采样要用 0.75 次方？"
-          hint="看高频词（行者、八戒）和低频词（尾部）的柱形变化：0.75 次方把分布“压平”了一点。"
+          title="负采样分布：0.75 次方的效果"
+          hint="对比原始词频占比和 f(w) 的 0.75 次方抽样占比：前者高频词占比更高，后者稍微压平。"
           action={<ExportButton onClick={() => negChartRef.current?.exportPng('负采样0.75次方分布')} />}
         >
           <EChart ref={negChartRef} option={nsOption} height={Math.max(260, nsTable.length * 30 + 60)} />

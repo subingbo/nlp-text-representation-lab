@@ -420,9 +420,8 @@ export function CbowTrainPanel() {
   return (
     <Panel
       id="train"
-      eyebrow="实时训练实验室"
-      title="自己训一个：看损失下降，看词向量移动"
-      hint="选一段小语料，调好参数后在浏览器里现场训练一个 CBOW 或 Skip-Gram。语料小、轮数少，重点是观察过程，而不是追求最好的词向量。"
+      title="自己训练一个小模型"
+      hint="用预置语料或自己的文本训练 CBOW / Skip-Gram，观察损失下降和词向量变化。默认参数直接点“开始训练”即可；小语料模型只用于观察过程。"
     >
       <div className="train-config">
         <div className="train-config-row">

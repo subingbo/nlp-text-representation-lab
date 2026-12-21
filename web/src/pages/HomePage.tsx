@@ -275,7 +275,7 @@ export default function HomePage() {
 
         <div className="home-notes">
           <span>
-            <ClipboardList size={15} /> 词频、模型、损失、相似度等结果均由后端真实计算；学习进度只保存在本浏览器。
+            <ClipboardList size={15} /> 词频、模型、损失、相似度等结果均由后端真实计算。
           </span>
           <Link to="/quiz" className="text-link">
             直接去随堂自测 <ArrowRight size={14} />

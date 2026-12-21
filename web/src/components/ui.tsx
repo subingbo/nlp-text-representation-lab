@@ -3,11 +3,12 @@ import {
   useEffect,
   useImperativeHandle,
   useRef,
+  useState,
   type CSSProperties,
   type ReactNode,
 } from 'react'
 import * as echarts from 'echarts'
-import { AlertCircle, Download, LoaderCircle, RefreshCw, X } from 'lucide-react'
+import { AlertCircle, ChevronDown, Download, LoaderCircle, RefreshCw, X } from 'lucide-react'
 
 // ---------------------------------------------------------------------------
 // ECharts wrapper
@@ -83,6 +84,8 @@ export function Panel({
   children,
   className = '',
   id,
+  collapsible = false,
+  defaultOpen = true,
 }: {
   /** 保留字段以兼容调用，不再渲染小标题式的 eyebrow，避免重复层级 */
   eyebrow?: string
@@ -92,19 +95,36 @@ export function Panel({
   children: ReactNode
   className?: string
   id?: string
+  /** 允许折叠；默认展开，可设置 defaultOpen={false} 默认收起 */
+  collapsible?: boolean
+  defaultOpen?: boolean
 }) {
+  const [open, setOpen] = useState(collapsible ? defaultOpen : true)
   return (
-    <section id={id} className={`panel ${className}`}>
+    <section id={id} className={`panel ${collapsible ? 'is-collapsible' : ''} ${collapsible && !open ? 'is-collapsed' : ''} ${className}`}>
       {(title || action) && (
         <header className="panel-head">
           <div className="panel-head-text">
             {title && <h3 className="panel-title">{title}</h3>}
             {hint && <p className="panel-hint">{hint}</p>}
           </div>
-          {action && <div className="panel-action">{action}</div>}
+          <div className="panel-head-right">
+            {action && (!collapsible || open) && <div className="panel-action">{action}</div>}
+            {collapsible && (
+              <button
+                type="button"
+                className="panel-toggle"
+                aria-expanded={open}
+                onClick={() => setOpen((v) => !v)}
+              >
+                {open ? '收起' : '展开'}
+                <ChevronDown size={15} className={open ? 'chev-up' : ''} />
+              </button>
+            )}
+          </div>
         </header>
       )}
-      <div className="panel-body">{children}</div>
+      {open && <div className="panel-body">{children}</div>}
     </section>
   )
 }
@@ -195,12 +215,17 @@ export function SideNote({
   footer?: ReactNode
 }) {
   return (
-    <aside className="side-note">
-      <div className="side-note-label">原理说明</div>
-      <h2>{title}</h2>
-      <div className="side-note-body">{children}</div>
-      {footer && <div className="side-note-footer">{footer}</div>}
-    </aside>
+    <details className="side-note">
+      <summary className="side-note-summary">
+        <span className="side-note-label">原理说明</span>
+        <span className="side-note-title">{title}</span>
+        <ChevronDown size={16} className="side-note-chev" />
+      </summary>
+      <div className="side-note-content">
+        <div className="side-note-body">{children}</div>
+        {footer && <div className="side-note-footer">{footer}</div>}
+      </div>
+    </details>
   )
 }
 

@@ -270,7 +270,7 @@ export function PreprocessLab() {
         {error && <ErrorNote message={error} onRetry={() => analyze(input)} />}
       </Panel>
 
-      <Panel title="处理结果" hint="按“原文 → 分句 → 分词 → 过滤 → 词表”的顺序展示。">
+      <Panel title="处理结果" hint="按“原文 → 分句 → 分词 → 过滤 → 词表”的顺序展示。" collapsible>
         {loading && !result && <Loading label="正在分句、分词并统计词频…" />}
         {result && (
           <div className={loading ? 'is-refreshing' : ''}>
@@ -360,7 +360,9 @@ export function PreprocessLab() {
       {hasResult && result && result.top_words.length > 0 && (
         <Panel
           title="词频统计"
-          hint="这段话里出现次数最多的词。词频会影响后面的词表、窗口和负采样。"
+          hint="展开查看每个词出现了多少次。"
+          collapsible
+          defaultOpen={false}
           action={<ExportButton onClick={() => chartRef.current?.exportPng('词频统计')} />}
         >
           <div className={loading ? 'is-refreshing' : ''}>

@@ -49,7 +49,6 @@ function Footer() {
       <div className="site-footer-inner">
         <div>
           <strong>文本表示实验台 · 自然语言处理课程实验</strong>
-          <span>无需登录，学习进度只保存在本浏览器</span>
         </div>
         <div className="footer-meta">
           语料：《西游记》公版文本 · CBOW / Skip-Gram 本地真实训练 · BERT 本地推理 · 无外部 CDN

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, Lightbulb, RotateCcw, Trophy, XCircle } from 'lucide-react'
-import { useDocumentTitle, usePersistentState } from '../hooks'
+import { ArrowRight, CheckCircle2, Lightbulb, RotateCcw, XCircle } from 'lucide-react'
+import { useDocumentTitle } from '../hooks'
 
 interface QuizQuestion {
   id: string
@@ -24,7 +24,6 @@ interface AnswerRecord {
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D']
-const BEST_KEY = 'cijian_quiz_best_v1'
 
 function randInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min
@@ -157,7 +156,6 @@ function buildQuiz(): QuizQuestion[] {
 
 export default function QuizPage() {
   useDocumentTitle('随堂自测')
-  const [best, setBest] = usePersistentState<number>(BEST_KEY, 0)
   const [round, setRound] = useState(0)
   const [quiz, setQuiz] = useState<QuizQuestion[]>(() => buildQuiz())
   const [index, setIndex] = useState(0)
@@ -168,7 +166,6 @@ export default function QuizPage() {
   const [lastCorrect, setLastCorrect] = useState(false)
   const [records, setRecords] = useState<AnswerRecord[]>([])
   const [finished, setFinished] = useState(false)
-  const [justBest, setJustBest] = useState(false)
 
   const total = quiz.length
   const q = quiz[index]
@@ -185,7 +182,6 @@ export default function QuizPage() {
     setLastCorrect(false)
     setRecords([])
     setFinished(false)
-    setJustBest(false)
     setRound((r) => r + 1)
   }
 
@@ -225,17 +221,11 @@ export default function QuizPage() {
       setRevealed(false)
       setLastCorrect(false)
     } else {
-      const finalCount = records.filter((r) => r.correct).length
       setFinished(true)
-      if (finalCount > best) {
-        setBest(finalCount)
-        setJustBest(true)
-      }
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }
 
-  const bestToShow = Math.max(best, correctCount)
   const wrongTags = records.filter((r) => !r.correct).map((r) => r.tag)
 
   // ------------------------------------------------------------ 结果页
@@ -264,12 +254,6 @@ export default function QuizPage() {
               </div>
               <div className="quiz-result-copy">
                 <p>{verdict}</p>
-                <div className="quiz-result-facts">
-                  <span>
-                    <Trophy size={15} /> 历史最好成绩：<b>{bestToShow} / {total}</b>
-                  </span>
-                  {justBest && <span className="best-badge">新纪录</span>}
-                </div>
                 <div className="quiz-result-actions">
                   <button type="button" className="btn btn-primary btn-lg" onClick={restart}>
                     <RotateCcw size={15} /> 再做一次（计算题会换数字）
@@ -322,13 +306,6 @@ export default function QuizPage() {
             <div className="eyebrow">随堂自测</div>
             <h1>文本表示练习：8 道题</h1>
             <p>6 道概念题 + 2 道随机计算题。选完立即显示答案和解析；计算题的数字每一轮都会重新生成。</p>
-          </div>
-          <div className="quiz-best">
-            <Trophy size={16} />
-            <span>
-              历史最好成绩 <b>{Math.max(best, correctCount)} / {total}</b>
-            </span>
-            <em>仅保存在本浏览器</em>
           </div>
         </div>
 
@@ -444,10 +421,6 @@ export default function QuizPage() {
             </div>
           )}
         </div>
-
-        <p className="quiz-footnote">
-          {round > 0 && <span>第 {round + 1} 轮 · </span>}不需要登录，不收集任何输入；刷新页面会重新开始，但历史最好成绩会保留在本浏览器。
-        </p>
       </div>
     </div>
   )

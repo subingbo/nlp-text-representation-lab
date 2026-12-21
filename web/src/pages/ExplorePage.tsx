@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeftRight, ArrowRight, Info, Search } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, Search } from 'lucide-react'
 import { apiGet, apiPost, errorMessage, format3, formatInt } from '../api'
 import type { Meta, Neighbor, SpaceData } from '../types'
 import { useDocumentTitle } from '../hooks'
@@ -53,7 +53,6 @@ export default function ExplorePage() {
   const [neighborWord, setNeighborWord] = useState('行者')
   const [neighborsLoading, setNeighborsLoading] = useState(false)
   const [neighborsError, setNeighborsError] = useState<string | null>(null)
-  const [showAllLabels, setShowAllLabels] = useState(false)
   const [spaceReload, setSpaceReload] = useState(0)
   const cacheRef = useRef<Map<string, SpaceData>>(new Map())
   const spaceSeq = useRef(0)
@@ -195,16 +194,12 @@ export default function ExplorePage() {
   const mapOption = useMemo(() => {
     if (!space) return {}
     const labelCandidates = new Set<string>()
-    if (showAllLabels) {
-      space.words.slice(0, 36).forEach((w) => labelCandidates.add(w))
-    } else {
-      let count = 0
-      for (const w of space.words) {
-        if (w.length < 2) continue
-        labelCandidates.add(w)
-        count += 1
-        if (count >= 12) break
-      }
+    let labelCount = 0
+    for (const w of space.words) {
+      if (w.length < 2) continue
+      labelCandidates.add(w)
+      labelCount += 1
+      if (labelCount >= 10) break
     }
     const data = space.words.map((word, i) => {
       const isSelected = word === selectedWord
@@ -283,7 +278,7 @@ export default function ExplorePage() {
         },
       ],
     }
-  }, [space, selectedWord, neighborSet, showAllLabels, model])
+  }, [space, selectedWord, neighborSet, model])
 
   const onMapClick = useCallback(
     (params: any) => {
@@ -314,17 +309,14 @@ export default function ExplorePage() {
         <div className="lab-heading-text">
           <div className="eyebrow">综合探索</div>
           <h1>词向量地图与模型对比</h1>
-          <p>点击词查看 CBOW、Skip-Gram、LSA 给出的近邻；也可以输入两个词，对比三个模型的余弦相似度。</p>
-        </div>
-        <div className="explore-heading-note">
-          <Info size={15} />
-          <span>地图显示的是二维投影；近邻与相似度由模型实时计算。</span>
+          <p>点击词语查看近邻；需要时展开下方“对比两个词”或收起本页内容。</p>
         </div>
       </div>
 
       <Panel
         title={`${MODEL_LABEL[model]} 的二维词向量地图`}
-        hint="黄色是当前词，绿色是它在当前模型下的近邻；点击地图、输入词语或点推荐词都可以切换。"
+        hint="点地图上的点、输入词语或点推荐词切换当前词。"
+        collapsible
         action={
           <div className="map-actions">
             <Segmented
@@ -383,18 +375,7 @@ export default function ExplorePage() {
                       <i className="dot dot-slate" /> 其他词（共 {formatInt(space.words.length)} 个）
                     </span>
                   </div>
-                  <label className="check-label">
-                    <input type="checkbox" checked={showAllLabels} onChange={(e) => setShowAllLabels(e.target.checked)} />
-                    多显示一些词标签
-                  </label>
                 </div>
-                <p className="panel-footnote map-note">
-                  {model === 'lsa'
-                    ? 'LSA 的坐标来自 SVD 分解后的前两个潜在语义维度（U·Σ）；词表是《西游记》语料中最高频的 100 个实词。'
-                    : method === 'pca'
-                      ? 'PCA 是线性降维：保留向量方差最大的两个方向，点的远近只能粗略反映相似度，近邻仍以右侧余弦结果为准。'
-                      : 't-SNE 擅长保留局部近邻：靠得近的点通常更相似，但全局距离和坐标轴没有绝对意义；每次只做展示，不参与计算。'}
-                </p>
               </div>
             )}
           </div>
@@ -456,11 +437,6 @@ export default function ExplorePage() {
                       <span className="side-neighbor-score">{n.score.toFixed(3)}</span>
                     </button>
                   ))}
-                  <p className="panel-footnote">
-                    {model === 'lsa'
-                      ? 'LSA 用前 12 个潜在维度计算词向量的余弦相似度。'
-                      : `CBOW / Skip-Gram 的向量是 128 维；近邻在全部 ${formatInt(meta?.models?.[model]?.vocab_size ?? 4183)} 个词里搜索，不只限于地图上的点。`}
-                  </p>
                 </div>
               )}
             </div>
@@ -470,7 +446,9 @@ export default function ExplorePage() {
 
       <Panel
         title="对比两个词在不同模型里的相似度"
-        hint="输入任意两个词，查看 LSA、CBOW、Skip-Gram 的余弦相似度与近邻；不在词表里的词会明确标出。"
+        hint="输入两个词，查看 LSA、CBOW、Skip-Gram 的相似度。"
+        collapsible
+        defaultOpen={false}
       >
         <form
           className="compare-form"
@@ -558,8 +536,6 @@ export default function ExplorePage() {
                           ))}
                         </div>
                       </div>
-                      {m === 'lsa' && <p className="compare-hint">k = {row.k ?? 12} 个潜在维度；词表只含语料最高频的 100 个实词。</p>}
-                      {m !== 'lsa' && <p className="compare-hint">128 维词向量；近邻来自全部 4,183 个词。</p>}
                     </>
                   ) : (
                     <p className="compare-unavailable">{row?.reason || '这个词不在该模型的词表里。'}</p>
@@ -569,11 +545,14 @@ export default function ExplorePage() {
             })}
           </div>
         )}
-        <p className="panel-footnote">
-          相似度是在各自模型的空间里独立计算的，数值不能跨模型直接比较“谁更对”，但对同一对词的相对判断可以互相参考。动态词向量请看实验 06（BERT）。
-        </p>
       </Panel>
 
+      <Panel
+        title="模型信息"
+        hint="词表、维度与训练参数。"
+        collapsible
+        defaultOpen={false}
+      >
       <div className="model-profiles">
         <div className="model-profile">
           <h3>CBOW</h3>
@@ -624,9 +603,10 @@ export default function ExplorePage() {
         </div>
         <div className="model-profile model-profile-note">
           <h3>BERT（动态向量）</h3>
-          <p>BERT 的向量取决于整句话的上下文，同一个词在不同句子里不一样，所以不能像静态词向量那样按“一个词一个固定近邻”来查。去实验 06 可以直接比较句子。</p>
+          <p>向量随整句上下文变化，同一个词在不同句子里不同；在实验 06 中比较句子。</p>
         </div>
       </div>
+      </Panel>
     </div>
   )
 }
